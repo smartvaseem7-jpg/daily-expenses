@@ -1163,6 +1163,29 @@
   .sd-tick { width:24px; text-align:center; font-weight:900; color:#1F7A3A; font-size:18px; }
   .sd-up { display:block; text-align:center; margin-top:12px; padding:15px; border:2px dashed #2F6B3A; border-radius:16px; color:#1F5A33; font-weight:800; font-size:15px; cursor:pointer; background:#F4F9EE; }
   .sd-up small { display:block; font-weight:600; color:#6B8664; margin-top:2px; }
+
+  /* store: 3 pages, month close */
+  #stSwipeTrack { width:300%; }
+  #stSwipeTrack > .mt-swipe-page { width:33.3334%; padding:0 4px; }
+  .st-carry { display:flex; align-items:center; gap:8px; background:rgba(255,208,138,.18); border:1px solid rgba(255,208,138,.55); border-radius:12px; padding:8px 12px; margin-bottom:10px; font-size:12.5px; font-weight:700; color:#FFE7B8; }
+  .st-carry span { flex:1; }
+  .st-carry b { font-family:'IBM Plex Mono',monospace; font-size:17px; color:#FFD08A; }
+  .st-carry i { font-style:normal; font-size:11px; opacity:.85; }
+  .st-nav2 { display:flex; gap:10px; margin:0 2px 10px; }
+  .st-nav2 .db-btn-ghost { flex:1; padding:14px 6px; border-radius:16px; font-weight:800; font-size:15px; background:#fff; color:#1F5A33; border:2px solid #2E6B3F; cursor:pointer; }
+  #stCloseMonth { width:100%; padding:15px 8px; border-radius:16px; font-weight:800; font-size:16px; border:none; color:#fff; background:linear-gradient(135deg,#8A5A0B,#C8870B); box-shadow:0 6px 14px rgba(138,90,11,.3); cursor:pointer; }
+  .kg-p.st-carryrow { background:#FFF6E4; }
+  .st-det { border-top:1px solid #E4EDDC; }
+  .st-det summary { padding:12px 14px; font-weight:800; font-size:14px; color:#1F5A33; cursor:pointer; list-style:none; }
+  .st-det summary::-webkit-details-marker { display:none; }
+  .st-det summary::after { content:" \25BE"; }
+  .st-det[open] summary::after { content:" \25B4"; }
+  .st-dh { padding:9px 14px; background:#EDF4E4; font-size:11.5px; font-weight:800; letter-spacing:.05em; color:#5C7A55; text-transform:uppercase; }
+  .st-report .kg-head { background:linear-gradient(135deg,#6B4A0B,#C8870B); }
+  @media screen and (min-width:1000px){
+    #stSwipeTrack { grid-template-columns:repeat(3, minmax(0,1fr)) !important; }
+    #stToReport, #stReportToStore { display:none !important; }
+  }
 </style>
 </head>
 <body>
@@ -2011,23 +2034,42 @@
       <div class="mt-swipe-viewport" id="stSwipeViewport">
         <div class="mt-swipe-track" id="stSwipeTrack">
 
+          <!-- page 1 (left): month reports -->
+          <div class="mt-swipe-page" id="stSwipePageReport">
+            <div class="st-p2-top no-print">
+              <button class="back-btn" id="stReportToStore" type="button">Store &rarr;</button>
+            </div>
+            <h2 class="db-title" style="margin-top:6px;">Month Report</h2>
+            <div class="db-sub" style="margin-bottom:12px;">Month close pannina aprom andha month-oda store report inga varum</div>
+            <div id="stReportList"></div>
+            <div id="stUndoWrap"></div>
+            <p class="empty swipe-hint no-print">&larr; swipe pannina Store-ku thirumba varalam</p>
+          </div>
+
+          <!-- page 2 (middle): store -->
           <div class="mt-swipe-page" id="stSwipePage1">
             <div class="st-hero">
+              <div class="st-carry" id="stCarryPill" style="display:none;"><span>&#8617; Munna month-la irundhu meedhi</span><b id="stOpen">0</b><i>kg</i></div>
               <div class="st-row">
                 <div class="st-stat"><small>STORE-KU VANDHADHU</small><b id="stIn">0</b><i>kg</i></div>
                 <div class="st-stat out"><small>LORRY-LA POCHU</small><b id="stOut">0</b><i>kg</i></div>
               </div>
               <div class="st-bal"><small>BALANCE (STORE-LA IRUKKU)</small><b id="stBal">0</b><i>kg</i></div>
             </div>
-            <div class="st-actions no-print">
+            <div class="st-nav2 no-print">
+              <button class="db-btn-ghost" id="stToReport" type="button">&lsaquo; Month Report</button>
               <button class="db-btn-ghost" id="stToLoads" type="button">&#128666; Lorry Load &rsaquo;</button>
+            </div>
+            <div class="st-actions no-print">
+              <button class="db-btn-primary" id="stCloseMonth" type="button">&#128197; Month close</button>
             </div>
             <div class="sup-tab">&#9878;&#65039; Store (Dryer Weight)</div>
             <div id="stList"></div>
             <button class="st-clear no-print" id="stClearAll" type="button">&#128465; Ellaathayum clear pannu</button>
-            <p class="empty swipe-hint no-print">Lorry Load paakanumna &larr; swipe pannunga</p>
+            <p class="empty swipe-hint no-print">Lorry Load &rarr; swipe pannunga &middot; Month Report &larr; swipe pannunga</p>
           </div>
 
+          <!-- page 3 (right): lorry loads of the running month -->
           <div class="mt-swipe-page" id="stSwipePage2">
             <div class="st-p2-top no-print">
               <button class="back-btn" id="stToStore" type="button">&#8592; Store</button>
@@ -3092,17 +3134,21 @@ document.getElementById("sdFile").addEventListener("change", async (e)=>{
   }catch(err){ msg.textContent = "Intha file-a padikka mudiyala. Vera file (mp3/wav) try pannunga."; }
 });
 
-// ===================== STORE: dryer weight in, lorry loads out (taken from chosen dates) =====================
+// ===================== STORE: dryer weight in, lorry loads out, month close =====================
+// Raw data is never edited by a month close. A close only saves a frozen report; after it, the Store and
+// Lorry Load pages show what is left after the closed month (finished date cards and old loads go to the report).
+let stRawIns = [], stRawLoads = [], stReports = [], stBoundary = "";
 let stIns = [], stLoads = [], stEditId = null, stSel = new Set(), stManual = false;
 const stKgFmt = (n)=>Number(n||0).toLocaleString("en-IN", {maximumFractionDigits:2});
 const stR2 = (n)=>Math.round((Number(n)||0)*100)/100;
+function stLastDay(mk){ const p = mk.split("-").map(Number); return fmtDate(new Date(p[0], p[1], 0)); }
+function stMonthLabel(mk){ const p = mk.split("-").map(Number); return new Date(p[0], p[1]-1, 1).toLocaleString("en-IN", {month:"long", year:"numeric"}); }
 
 // How much of each date's weight is left, and which dates each lorry load took from.
-// Loads saved with chosen dates use exactly those; older loads without dates take the oldest stock first.
-function stAlloc(skipId){
+function stAllocOn(ins, loads, skipId){
   const rem = {}, view = {}, legacy = [];
-  stIns.forEach(r=>{ rem[r.date] = r.kg; });
-  stLoads.forEach(l=>{
+  ins.forEach(r=>{ rem[r.date] = r.kg; });
+  loads.forEach(l=>{
     if(l.id===skipId) return;
     if(l.alloc && l.alloc.length){
       view[l.id] = l.alloc.map(a=>({date:a.date, kg:Number(a.kg)||0}));
@@ -3121,37 +3167,63 @@ function stAlloc(skipId){
   Object.keys(rem).forEach(d=>{ rem[d] = stR2(rem[d]); });
   return {rem, view};
 }
+function stAlloc(skipId){ return stAllocOn(stIns, stLoads, skipId); }
+
+// what the Store / Lorry pages show = raw data minus everything already closed into a report
+function stRebuildActive(){
+  stBoundary = stReports.reduce((m,r)=>(r.end && r.end>m) ? r.end : m, "");
+  if(!stBoundary){ stIns = stRawIns.slice(); stLoads = stRawLoads.slice(); return; }
+  const {rem} = stAllocOn(stRawIns, stRawLoads.filter(l=>l.date<=stBoundary), null);
+  stIns = [];
+  stRawIns.forEach(r=>{
+    if(r.date>stBoundary){ stIns.push(r); return; }
+    const left = rem[r.date] || 0;
+    if(left>0.0001){                 // not finished: stays, with its ORIGINAL date and only the kg that is left
+      const f = left / r.kg;
+      stIns.push({date:r.date, kg:left, origKg:r.kg, carried:true, teams:r.teams.map(t=>({name:t.name, kg:stR2(t.kg*f)}))});
+    }
+  });
+  stLoads = stRawLoads.filter(l=>l.date>stBoundary);
+}
 function stLoad(){
   document.getElementById("stList").innerHTML = '<p class="empty">Loading...</p>';
-  Promise.all([db.collection("storeStock").get(), db.collection("storeLoads").get()]).then(([wSnap, lSnap])=>{
-    stIns = [];   // only what was sent with the "Store-ku anuppu" button
+  Promise.all([db.collection("storeStock").get(), db.collection("storeLoads").get(), db.collection("storeReports").get()]).then(([wSnap, lSnap, rSnap])=>{
+    stRawIns = [];   // only what was sent with the "Store-ku anuppu" button
     wSnap.forEach(doc=>{
       const d = doc.data() || {}, kg = stR2(d.kg);
       const teams = (Array.isArray(d.teams) ? d.teams : []).map(t=>({name:String(t.name||""), kg:stR2(t.kg)})).filter(t=>t.kg>0);
-      if(kg>0) stIns.push({date:d.date || doc.id, kg, teams});
+      if(kg>0) stRawIns.push({date:d.date || doc.id, kg, teams});
     });
-    stIns.sort((a,b)=>a.date.localeCompare(b.date));
-    stLoads = [];
+    stRawIns.sort((a,b)=>a.date.localeCompare(b.date));
+    stRawLoads = [];
     lSnap.forEach(doc=>{
       const d = doc.data();
-      if(d && d.date && Number(d.kg)>0) stLoads.push({id:doc.id, date:d.date, lorry:d.lorry||"", kg:Number(d.kg), note:d.note||"", alloc:Array.isArray(d.alloc) ? d.alloc : null});
+      if(d && d.date && Number(d.kg)>0) stRawLoads.push({id:doc.id, date:d.date, lorry:d.lorry||"", kg:Number(d.kg), note:d.note||"", alloc:Array.isArray(d.alloc) ? d.alloc : null});
     });
-    stLoads.sort((a,b)=>a.date.localeCompare(b.date));
+    stRawLoads.sort((a,b)=>a.date.localeCompare(b.date));
+    stReports = [];
+    rSnap.forEach(doc=>{ const d = doc.data() || {}; stReports.push(Object.assign({month:doc.id}, d)); });
+    stReports.sort((a,b)=>b.month.localeCompare(a.month));      // newest first
+    stRebuildActive();
     stRender();
   }).catch(()=>{ document.getElementById("stList").innerHTML = '<p class="empty">Load aagala. Internet check pannunga.</p>'; });
 }
 function stRender(){
   const {rem, view} = stAlloc(null);
-  const totalIn = stR2(stIns.reduce((a,r)=>a + r.kg, 0)), totalOut = stR2(stLoads.reduce((a,r)=>a + r.kg, 0)), bal = stR2(totalIn - totalOut);
-  document.getElementById("stIn").textContent = stKgFmt(totalIn);
+  const opening = stR2(stIns.filter(r=>r.carried).reduce((a,r)=>a + r.kg, 0));
+  const inNew = stR2(stIns.filter(r=>!r.carried).reduce((a,r)=>a + r.kg, 0));
+  const totalOut = stR2(stLoads.reduce((a,r)=>a + r.kg, 0)), bal = stR2(opening + inNew - totalOut);
+  document.getElementById("stIn").textContent = stKgFmt(inNew);
   document.getElementById("stOut").textContent = stKgFmt(totalOut);
+  document.getElementById("stOpen").textContent = stKgFmt(opening);
+  document.getElementById("stCarryPill").style.display = opening>0 ? "flex" : "none";
   const b = document.getElementById("stBal");
   b.textContent = stKgFmt(bal); b.style.color = bal<0 ? "#FF9A8A" : "";
   document.getElementById("stBal2").textContent = stKgFmt(bal);
-  const lorries = Array.from(new Set(stLoads.map(l=>l.lorry).filter(Boolean)));
+  const lorries = Array.from(new Set(stRawLoads.map(l=>l.lorry).filter(Boolean)));
   document.getElementById("stLorryList").innerHTML = lorries.map(l=>`<option value="${escapeHtml(l)}"></option>`).join("");
 
-  // stock cards: only that date's dryer weight kg (no running balance)
+  // stock cards (original date; carried ones show only what is left)
   document.getElementById("stList").innerHTML = stIns.length ? stIns.map(r=>{
     const left = rem[r.date], done = left<=0.0001;
     const takers = [];
@@ -3161,14 +3233,16 @@ function stRender(){
     const leftRow = takers.length ? (left<-0.0001
       ? `<div class="kg-p st-warn"><span>&#9888; Load adhigam</span><b>${stKgFmt(left)} kg</b></div>`
       : `<div class="kg-p st-left${done ? " fin" : ""}"><span>${done ? "&#10003; Mudinjuchu" : "Meedhi irukku"}</span><b>${stKgFmt(Math.max(0,left))} kg</b></div>`) : "";
+    const topRow = r.carried
+      ? `<div class="kg-p st-carryrow"><span>&#8617; Munna month-la irundhu<span class="kg-sub">Original ${stKgFmt(r.origKg)} kg</span></span><b class="st-in">${stKgFmt(r.kg)} kg</b></div>`
+      : `<div class="kg-p"><span>&#9878;&#65039; Dryer weight</span><b class="st-in">+${stKgFmt(r.kg)} kg</b></div>`;
     return `<div class="kg-day${done && takers.length ? " st-done" : ""}">
       <div class="kg-head"><span class="kg-date">${fmtCompact(r.date)}<small>${dtWd(r.date)}</small></span><span class="kg-total"><small>KG</small><b>${stKgFmt(r.kg)}</b></span></div>
-      <div class="kg-p"><span>&#9878;&#65039; Dryer weight</span><b class="st-in">+${stKgFmt(r.kg)} kg</b></div>
-      ${teamRows}${takeRows}${leftRow}
+      ${topRow}${teamRows}${takeRows}${leftRow}
     </div>`;
-  }).join("") : '<p class="empty">Innum edhuvum illa. Dryer Weight page-la <b>Store-ku anuppu</b> button thotta inga varum.</p>';
+  }).join("") : '<p class="empty">Store-la edhuvum illa. Dryer Weight page-la <b>Store-ku anuppu</b> button thotta inga varum.</p>';
 
-  // lorry load cards: which dates the load was taken from
+  // lorry load cards (this running month only)
   const ll = document.getElementById("stLoadList");
   ll.innerHTML = stLoads.length ? stLoads.map(l=>{
     const from = (view[l.id]||[]).map(a=> a.date
@@ -3179,8 +3253,77 @@ function stRender(){
       <div class="kg-p st-loadrow"><span>&#128666; ${escapeHtml(l.lorry || "Lorry")}${l.note ? `<span class="kg-sub">${escapeHtml(l.note)}</span>` : ""}</span><span class="st-btns no-print"><button type="button" data-st-edit="${l.id}" aria-label="Edit">&#9998;</button></span></div>
       ${from}
     </div>`;
-  }).join("") : '<p class="empty">Innum lorry load illa.</p>';
+  }).join("") : '<p class="empty">Indha month-la innum lorry load illa.</p>';
   ll.querySelectorAll("[data-st-edit]").forEach(btn=>btn.addEventListener("click", ()=>stOpen(btn.dataset.stEdit)));
+  stRenderReports();
+}
+
+// ---- Month reports (left page) ----
+function stRenderReports(){
+  const list = document.getElementById("stReportList"), undo = document.getElementById("stUndoWrap");
+  if(!stReports.length){
+    list.innerHTML = '<p class="empty">Innum report illa. Store page-la <b>Month close</b> thotta inga varum.</p>';
+    undo.innerHTML = ""; return;
+  }
+  list.innerHTML = stReports.map(r=>{
+    const stock = (r.stock||[]).map(x=>`<div class="kg-p"><span>${x.carried ? "&#8617; " : "&#9878;&#65039; "}${fmtCompact(x.date)}<span class="kg-sub">${dtWd(x.date)}${x.carried ? " &middot; munna month-la irundhu" : ""} &middot; ${stKgFmt(x.kg)} kg</span></span><b class="${x.left>0.0001 ? "st-in" : "st-out"}">${x.left>0.0001 ? "Meedhi " + stKgFmt(x.left) : "&#10003; Mudinjuchu"}</b></div>`).join("");
+    const loads = (r.loads||[]).map(l=>`<div class="kg-p" style="align-items:flex-start;"><span>&#128666; ${fmtCompact(l.date)} &middot; ${escapeHtml(l.lorry||"Lorry")}<span class="kg-sub">${(l.from||[]).map(a=>fmtCompact(a.date) + " (" + stKgFmt(a.kg) + ")").join(" + ")}${l.note ? " &middot; " + escapeHtml(l.note) : ""}</span></span><b class="st-out">&minus;${stKgFmt(l.kg)} kg</b></div>`).join("");
+    return `<div class="kg-day st-report">
+      <div class="kg-head"><span class="kg-date">${escapeHtml(stMonthLabel(r.month))}</span><span class="kg-total"><small>CLOSING</small><b>${stKgFmt(r.closing)}</b></span></div>
+      <div class="kg-p"><span>&#8617; Munna month meedhi</span><b>${stKgFmt(r.opening)} kg</b></div>
+      <div class="kg-p"><span>&#9878;&#65039; Store-ku vandhadhu</span><b class="st-in">+${stKgFmt(r.totalIn)} kg</b></div>
+      <div class="kg-p"><span>&#128666; Lorry-la pochu</span><b class="st-out">&minus;${stKgFmt(r.totalOut)} kg</b></div>
+      <div class="kg-p st-left"><span>Month mudiya balance</span><b>${stKgFmt(r.closing)} kg</b></div>
+      <details class="st-det"><summary>Details paaru</summary>
+        <div class="st-detbody">
+          <div class="st-dh">Store (date-wise)</div>${stock || '<div class="kg-p"><span>-</span></div>'}
+          <div class="st-dh">Lorry loads</div>${loads || '<div class="kg-p"><span>Load illa</span></div>'}
+        </div>
+      </details>
+    </div>`;
+  }).join("");
+  const last = stReports[0];
+  undo.innerHTML = `<button class="st-clear no-print" id="stUndoClose" type="button">&#8617; Last close undo pannu (${escapeHtml(stMonthLabel(last.month))})</button>`;
+  document.getElementById("stUndoClose").addEventListener("click", ()=>{
+    if(!confirm(stMonthLabel(last.month) + " close-a undo pannalama? Andha month-oda store / lorry cards thirumba Store pages-la varum.")) return;
+    db.collection("storeReports").doc(last.month).delete().then(()=>stLoad()).catch((e)=>alert("Undo aagala: " + ((e && e.code) || "error")));
+  });
+}
+
+// ---- Month close ----
+function stCloseCandidate(){
+  const ds = stIns.filter(r=>!r.carried).map(r=>r.date).concat(stLoads.map(l=>l.date)).sort();
+  return ds.length ? ds[0].slice(0,7) : null;
+}
+function stCloseCompute(M){
+  const E = stLastDay(M);
+  const loads = stLoads.filter(l=>l.date<=E), ins = stIns.filter(r=>r.date<=E);
+  const {rem, view} = stAllocOn(ins, loads, null);
+  const opening = stR2(ins.filter(r=>r.carried).reduce((a,r)=>a + r.kg, 0));
+  const totalIn = stR2(ins.filter(r=>!r.carried).reduce((a,r)=>a + r.kg, 0));
+  const totalOut = stR2(loads.reduce((a,l)=>a + l.kg, 0));
+  return {
+    month:M, end:E, opening, totalIn, totalOut, closing:stR2(opening + totalIn - totalOut), closedAt:Date.now(),
+    stock: ins.map(r=>({date:r.date, kg:r.kg, carried:!!r.carried, teams:r.teams, left:Math.max(0, rem[r.date]||0)})),
+    loads: loads.map(l=>({date:l.date, lorry:l.lorry, kg:l.kg, note:l.note, from:(view[l.id]||[]).filter(a=>a.date)}))
+  };
+}
+document.getElementById("stCloseMonth").addEventListener("click", ()=>{
+  const M = stCloseCandidate();
+  if(!M){ alert("Close panna edhuvum illa. (Indha month-la store-ku vandhadhu / lorry load edhuvum illa)"); return; }
+  const E = stLastDay(M), today = fmtDate(new Date());
+  if(today < E){ alert(stMonthLabel(M) + " innum mudiyala. " + E + " aana aprom (andha naal-layum) close pannalaam."); return; }
+  const r = stCloseCompute(M);
+  const finished = r.stock.filter(x=>x.left<=0.0001).length, carry = r.stock.filter(x=>x.left>0.0001);
+  if(!confirm(stMonthLabel(M) + " close pannalama?\n\nMunna meedhi " + stKgFmt(r.opening) + " + vandhadhu " + stKgFmt(r.totalIn) + " \u2212 lorry " + stKgFmt(r.totalOut) + "\n= Month mudiya balance " + stKgFmt(r.closing) + " kg\n\n" + finished + " mudinja card report-ku pogum. " + carry.length + " card (original date-oda, meedhi kg mattum) store-la irukkum. Indha month loads report-ku pogum.")) return;
+  const btn = document.getElementById("stCloseMonth"), label = btn.innerHTML;
+  btn.disabled = true; btn.textContent = "Closing...";
+  db.collection("storeReports").doc(M).set(r).then(()=>{ btn.disabled = false; btn.innerHTML = label; stLoad(); window.stGoPage(0); })
+    .catch((e)=>{ btn.disabled = false; btn.innerHTML = label; alert("Close aagala: " + ((e && e.code) || "error")); });
+});
+async function stClosedBoundary(){
+  try{ const snap = await db.collection("storeReports").get(); let m = ""; snap.forEach(d=>{ const e = (d.data()||{}).end || ""; if(e>m) m = e; }); return m; }
+  catch(e){ return ""; }
 }
 
 // ---- Lorry load sheet: choose the dates it is taken from ----
@@ -3203,7 +3346,7 @@ function stRefreshSheet(){
     for(const r of avail){ if(c>=kg-0.0001) break; stSel.add(r.date); c += rem[r.date]; }
   }
   const box = document.getElementById("stDates");
-  box.innerHTML = avail.length ? avail.map(r=>`<label class="st-dr${stSel.has(r.date) ? " on" : ""}"><input type="checkbox" data-d="${r.date}"${stSel.has(r.date) ? " checked" : ""}><span class="st-dd">${fmtCompact(r.date)}<small>${dtWd(r.date)}</small></span><b>${stKgFmt(rem[r.date])} kg</b></label>`).join("")
+  box.innerHTML = avail.length ? avail.map(r=>`<label class="st-dr${stSel.has(r.date) ? " on" : ""}"><input type="checkbox" data-d="${r.date}"${stSel.has(r.date) ? " checked" : ""}><span class="st-dd">${fmtCompact(r.date)}<small>${dtWd(r.date)}${r.carried ? " &middot; munna month" : ""}</small></span><b>${stKgFmt(rem[r.date])} kg</b></label>`).join("")
     : '<p class="empty" style="margin:4px 0;">Intha date varaikkum store-la kg illa.</p>';
   box.querySelectorAll("input[data-d]").forEach(cb=>cb.addEventListener("change", ()=>{
     stManual = true; if(cb.checked) stSel.add(cb.dataset.d); else stSel.delete(cb.dataset.d); stRefreshSheet();
@@ -3218,7 +3361,9 @@ function stOpen(id){
   stEditId = id || null;
   const rec = id ? stLoads.find(l=>l.id===id) : null;
   document.getElementById("stSheetTitle").textContent = rec ? "Load edit" : "Lorry load";
-  document.getElementById("stDate").value = rec ? rec.date : fmtDate(new Date());
+  const dEl = document.getElementById("stDate");
+  if(stBoundary){ const n = new Date(stBoundary + "T12:00:00"); n.setDate(n.getDate()+1); dEl.min = fmtDate(n); } else dEl.removeAttribute("min");
+  dEl.value = rec ? rec.date : (fmtDate(new Date()) > stBoundary ? fmtDate(new Date()) : dEl.min);
   document.getElementById("stLorry").value = rec ? rec.lorry : "";
   document.getElementById("stKg").value = rec ? rec.kg : "";
   document.getElementById("stNote").value = rec ? rec.note : "";
@@ -3245,6 +3390,7 @@ document.getElementById("stSave").addEventListener("click", ()=>{
   const date = document.getElementById("stDate").value, kg = stR2(document.getElementById("stKg").value);
   const lorry = document.getElementById("stLorry").value.trim(), note = document.getElementById("stNote").value.trim();
   if(!date){ msg.textContent = "Date pick pannunga."; return; }
+  if(stBoundary && date<=stBoundary){ msg.textContent = "Andha month close aayiduchu. " + stBoundary + " kku aprom ulla date podunga."; return; }
   if(kg<=0){ msg.textContent = "Load kg podunga."; return; }
   const {rem} = stAlloc(stEditId), p = stPlan(kg, rem);
   if(p.short>0.0001){ msg.textContent = "Select panna dates-la " + stKgFmt(p.short) + " kg kuraivu. Innum date select pannunga."; return; }
@@ -3262,17 +3408,18 @@ document.getElementById("stDelete").addEventListener("click", ()=>{
     .catch((e)=>{ alert("Delete aagala: " + ((e && e.code) || "error")); });
 });
 
-
-// ---- Store: swipe between Store and Lorry Load ----
+// ---- Store: swipe  [ Month Report | Store | Lorry Load ] ----
 (function(){
   const viewport = document.getElementById("stSwipeViewport"), track = document.getElementById("stSwipeTrack");
   if(!viewport || !track) return;
-  let page = 0, startX = null, startY = null, dX = 0, drag = false, axis = null;
+  let page = 1, startX = null, startY = null, dX = 0, drag = false, axis = null;
+  const STEP = 100/3;
   function setPage(p, animate){
     page = p;
     track.style.transition = animate===false ? "none" : "";
-    track.style.transform = `translateX(${p===0 ? "0%" : "-50%"})`;
+    track.style.transform = `translateX(${-p*STEP}%)`;
   }
+  setPage(1, false);
   window.stGoPage = (p)=>{ setPage(p); window.scrollTo(0,0); };
   viewport.addEventListener("touchstart", (e)=>{ if(e.touches.length!==1) return; startX = e.touches[0].clientX; startY = e.touches[0].clientY; dX = 0; drag = true; axis = null; track.classList.add("dragging"); }, {passive:true});
   viewport.addEventListener("touchmove", (e)=>{
@@ -3280,23 +3427,25 @@ document.getElementById("stDelete").addEventListener("click", ()=>{
     const dx = e.touches[0].clientX - startX, dy = e.touches[0].clientY - startY;
     if(axis===null) axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
     if(axis!=="x") return;
-    if((page===0 && dx<0) || (page===1 && dx>0)){
+    if((dx<0 && page<2) || (dx>0 && page>0)){
       dX = dx;
-      track.style.transform = `translateX(${(page===0 ? 0 : -50) + (dx / viewport.offsetWidth) * 50}%)`;
+      track.style.transform = `translateX(${-page*STEP + (dx / viewport.offsetWidth) * STEP}%)`;
       e.preventDefault();
     }
   }, {passive:false});
   viewport.addEventListener("touchend", ()=>{
     if(!drag) return; drag = false; track.classList.remove("dragging");
     const th = viewport.offsetWidth * 0.18;
-    if(axis==="x"){ if(page===0 && dX < -th) setPage(1); else if(page===1 && dX > th) setPage(0); else setPage(page); }
+    if(axis==="x"){ if(dX < -th && page<2) setPage(page+1); else if(dX > th && page>0) setPage(page-1); else setPage(page); }
     startX = startY = null; dX = 0; axis = null;
   });
 })();
-document.getElementById("stToLoads").addEventListener("click", ()=>window.stGoPage(1));
-document.getElementById("stToStore").addEventListener("click", ()=>window.stGoPage(0));
+document.getElementById("stToLoads").addEventListener("click", ()=>window.stGoPage(2));
+document.getElementById("stToReport").addEventListener("click", ()=>window.stGoPage(0));
+document.getElementById("stToStore").addEventListener("click", ()=>window.stGoPage(1));
+document.getElementById("stReportToStore").addEventListener("click", ()=>window.stGoPage(1));
 
-// ---- Store: clear everything (stock + lorry loads). Dryer Weight records are NOT touched. ----
+// ---- Store: clear everything (stock + lorry loads + month reports). Dryer Weight records are NOT touched. ----
 async function stDeleteAll(colName, ids){
   for(let i=0; i<ids.length; i+=400){
     const batch = db.batch();
@@ -3306,13 +3455,13 @@ async function stDeleteAll(colName, ids){
 }
 document.getElementById("stClearAll").addEventListener("click", async ()=>{
   try{
-    const [a, b] = await Promise.all([db.collection("storeStock").get(), db.collection("storeLoads").get()]);
-    const sIds = [], lIds = [];
-    a.forEach(d=>sIds.push(d.id)); b.forEach(d=>lIds.push(d.id));
-    if(!sIds.length && !lIds.length){ alert("Store-la edhuvum illa."); return; }
-    if(!confirm("Store-la " + sIds.length + " stock date, " + lIds.length + " lorry load irukku.\nELLAATHAYUM delete pannalama? Thirumba edukka mudiyaadhu.\n(Dryer Weight page records delete aagaadhu.)")) return;
+    const [a, b, c] = await Promise.all([db.collection("storeStock").get(), db.collection("storeLoads").get(), db.collection("storeReports").get()]);
+    const sIds = [], lIds = [], rIds = [];
+    a.forEach(d=>sIds.push(d.id)); b.forEach(d=>lIds.push(d.id)); c.forEach(d=>rIds.push(d.id));
+    if(!sIds.length && !lIds.length && !rIds.length){ alert("Store-la edhuvum illa."); return; }
+    if(!confirm("Store-la " + sIds.length + " stock date, " + lIds.length + " lorry load, " + rIds.length + " month report irukku.\nELLAATHAYUM delete pannalama? Thirumba edukka mudiyaadhu.\n(Dryer Weight page records delete aagaadhu.)")) return;
     if(!confirm("Urudhiya? Store ellaam clear aagidum.")) return;
-    await stDeleteAll("storeStock", sIds); await stDeleteAll("storeLoads", lIds);
+    await stDeleteAll("storeStock", sIds); await stDeleteAll("storeLoads", lIds); await stDeleteAll("storeReports", rIds);
     stLoad();
   }catch(e){ alert("Clear aagala: " + ((e && e.code) || "error")); }
 });
@@ -3882,7 +4031,7 @@ document.getElementById("goDryer").addEventListener("click", ()=>{
     dtLoadPeriods();
   }
 });
-document.getElementById("goStore").addEventListener("click", ()=>{ showScreen("storeSection"); stLoad(); });
+document.getElementById("goStore").addEventListener("click", ()=>{ showScreen("storeSection"); if(window.stGoPage) window.stGoPage(1); stLoad(); });
 document.getElementById("goDryerWeight").addEventListener("click", ()=>{
   showScreen("dryerWeightSection");
   if(!dwLoadedOnce){
@@ -8391,7 +8540,9 @@ document.getElementById("dwSaveBtn").addEventListener("click", ()=>{
 });
 
 // Store gets a weight ONLY when this is pressed (Save alone never sends it)
-function dwSendToStore(ds, teamTotals){
+async function dwSendToStore(ds, teamTotals){
+  const closed = await stClosedBoundary();
+  if(closed && ds<=closed){ const e = new Error("month closed"); e.code = "month-closed"; throw e; }
   const teams = teamTotals.filter(t=>Number(t.kg)>0).map(t=>({name:t.name, kg:stR2(t.kg)}));
   const kg = stR2(teams.reduce((a,t)=>a + t.kg, 0));
   return db.collection("storeStock").doc(ds).set({date:ds, month:monthKey(ds), kg, teams, sentAt:Date.now()});
@@ -8406,7 +8557,7 @@ document.getElementById("dwStoreBtn").addEventListener("click", ()=>{
   dwPersistPromise = db.collection("dryerWeight").doc(ds).set({date:ds, month:monthKey(ds), teams, values:flat})
     .then(()=>dwSendToStore(ds, teams.filter(t=>t.values.length>0).map(t=>({name:t.name, kg:t.values.reduce((s,v)=>s+(Number(v)||0),0)}))))
     .then(()=>{ note.textContent = "Saved. Store-ku anuppiyachu \u2713"; setTimeout(()=>{ note.textContent=""; }, 2500); dwLoadRecords(); })
-    .catch((e)=>{ note.textContent = "Aagala (" + ((e && e.code) || "check internet") + ")"; });
+    .catch((e)=>{ note.textContent = (e && e.code==="month-closed") ? "Saved. Aana andha month store-la close aayiduchu, store-ku anuppa mudiyaadhu." : "Aagala (" + ((e && e.code) || "check internet") + ")"; });
 });
 document.getElementById("dwPrintBtn").addEventListener("click", ()=>window.print());
 
@@ -8460,7 +8611,7 @@ function dwLoadRecords(){
       btn.addEventListener("click", ()=>{
         const r = records.find(x=>x.date===btn.dataset.tostore); if(!r) return;
         btn.disabled = true; btn.textContent = "Anuppuren...";
-        dwSendToStore(r.date, r.teamTotals).then(()=>dwLoadRecords()).catch((e)=>{ btn.disabled = false; alert("Aagala: " + ((e && e.code) || "check internet")); });
+        dwSendToStore(r.date, r.teamTotals).then(()=>dwLoadRecords()).catch((e)=>{ btn.disabled = false; alert((e && e.code==="month-closed") ? "Andha month store-la close aayiduchu. Store-ku anuppa mudiyaadhu." : "Aagala: " + ((e && e.code) || "check internet")); });
       });
     });
     container.querySelectorAll("[data-editdate]").forEach(btn=>{
