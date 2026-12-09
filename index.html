@@ -1186,6 +1186,36 @@
     #stSwipeTrack { grid-template-columns:repeat(3, minmax(0,1fr)) !important; }
     #stToReport, #stReportToStore { display:none !important; }
   }
+
+  /* dryer: normal salary option */
+  .db-tag { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:8px; background:#FFE2B8; color:#8A4B0B; font-size:10px; font-weight:800; vertical-align:middle; }
+  .db-wr { flex-wrap:wrap; }
+  .db-wr2 { flex:0 0 100%; display:flex; align-items:center; gap:10px; padding-top:8px; }
+  .db-seg { display:inline-flex; border:1.5px solid #B5CBA8; border-radius:12px; overflow:hidden; }
+  .db-seg button { border:none; background:#F4F9EE; color:#5C7A55; font-weight:800; font-size:13px; padding:8px 14px; cursor:pointer; }
+  .db-seg button.on { background:#2F6B3A; color:#fff; }
+  .db-fx { flex:1; min-width:0; padding:9px 12px; border-radius:12px; border:1.5px solid #E8A94C; background:#FFF8EA; font-size:16px; font-weight:800; color:#8A4B0B; font-family:'IBM Plex Mono',monospace; }
+
+  .st-doc { background:#fff; border:1.5px solid #CFDDBE; border-radius:6px; padding:18px 16px 16px; box-shadow:0 4px 14px rgba(0,0,0,.08); color:#1A241C; font-family:'Inter',Arial,sans-serif; margin-bottom:12px; }
+  .doc-head { text-align:center; border-bottom:2px solid #1F5A33; padding-bottom:10px; margin-bottom:12px; }
+  .doc-brand { font-size:11px; font-weight:800; letter-spacing:.14em; color:#5C7A55; }
+  .doc-title { font-family:'Fraunces',Georgia,serif; font-weight:900; font-size:22px; color:#10331F; margin:2px 0; }
+  .doc-sub { font-size:12.5px; color:#4A5B4C; font-weight:600; }
+  .doc-h { font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#1F5A33; margin:14px 0 5px; }
+  table.doc-t { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .doc-t th { text-align:left; background:#EDF4E4; color:#3E5C3A; font-size:10.5px; letter-spacing:.04em; text-transform:uppercase; padding:6px 6px; border-bottom:1.5px solid #B5CBA8; }
+  .doc-t td { padding:6px 6px; border-bottom:1px solid #E4EDDC; vertical-align:top; }
+  .doc-t .r { text-align:right; font-family:'IBM Plex Mono','Courier New',monospace; white-space:nowrap; }
+  .doc-t small { display:block; color:#6B7B66; font-size:10.5px; margin-top:1px; }
+  .doc-t tr.tot td { font-weight:800; border-top:2px solid #1F5A33; border-bottom:none; background:#F4F9EE; }
+  .doc-sum td { font-size:13px; padding:6px 6px; border-bottom:1px dashed #D5E4CB; }
+  .doc-sum tr.fin td { font-weight:900; font-size:15px; border-bottom:none; border-top:2px solid #1F5A33; }
+  .doc-foot { margin-top:14px; font-size:10.5px; color:#7C8F78; text-align:center; }
+  .doc-ok { color:#1F7A3A; font-weight:800; }
+  .st-months { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 10px; }
+  .st-mchip { flex:0 0 auto; padding:9px 14px; border-radius:999px; border:1.5px solid #B5CBA8; background:#fff; color:#1F5A33; font-weight:800; font-size:13px; cursor:pointer; }
+  .st-mchip.on { background:#2F6B3A; color:#fff; border-color:#2F6B3A; }
+  .st-print { width:100%; padding:14px; border-radius:14px; border:none; background:linear-gradient(135deg,#1F5A33,#2E7D45); color:#fff; font-weight:800; font-size:15px; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -1928,6 +1958,7 @@
               <div class="ttl">&#128176; TOTAL PAYROLL</div>
               <div class="pr"><span>KG Amount</span><b id="dttKg">&#8377;0</b></div>
               <div class="pr"><span>Food Cash</span><b id="dttFood">&#8377;0</b></div>
+              <div class="pr" id="dttNoKgRow" style="display:none;"><span>Normal Salary</span><b id="dttNoKg">&#8377;0</b></div>
               <div class="pr" id="dttLoanRow" style="display:none;"><span>Loan kalichadhu</span><b id="dttLoan">&minus;&#8377;0</b></div>
               <div class="pr grand"><span>GRAND TOTAL</span><b id="dttCalc">&#8377;0</b></div>
             </div>
@@ -2015,7 +2046,7 @@
       <div class="save-note no-print" id="dwSaveNote"></div>
       <div class="actions no-print">
         <button class="btn-export" id="dwSaveBtn" style="flex:1;">&#128190; Save</button>
-        <button class="btn-export" id="dwStoreBtn" style="flex:1.4;">&#128230; Save + Store-ku anuppu</button>
+        <button class="btn-export" id="dwStoreBtn" style="flex:1.4;">&#128230; Save + Send to Store</button>
         <button class="btn-export" id="dwPrintBtn">&#128424; Print</button>
       </div>
 
@@ -2040,33 +2071,32 @@
               <button class="back-btn" id="stReportToStore" type="button">Store &rarr;</button>
             </div>
             <h2 class="db-title" style="margin-top:6px;">Month Report</h2>
-            <div class="db-sub" style="margin-bottom:12px;">Month close pannina aprom andha month-oda store report inga varum</div>
             <div id="stReportList"></div>
             <div id="stUndoWrap"></div>
-            <p class="empty swipe-hint no-print">&larr; swipe pannina Store-ku thirumba varalam</p>
+            <p class="empty swipe-hint no-print">Swipe left to go back to Store</p>
           </div>
 
           <!-- page 2 (middle): store -->
           <div class="mt-swipe-page" id="stSwipePage1">
             <div class="st-hero">
-              <div class="st-carry" id="stCarryPill" style="display:none;"><span>&#8617; Munna month-la irundhu meedhi</span><b id="stOpen">0</b><i>kg</i></div>
+              <div class="st-carry" id="stCarryPill" style="display:none;"><span>&#8617; Carried from last month</span><b id="stOpen">0</b><i>kg</i></div>
               <div class="st-row">
-                <div class="st-stat"><small>STORE-KU VANDHADHU</small><b id="stIn">0</b><i>kg</i></div>
-                <div class="st-stat out"><small>LORRY-LA POCHU</small><b id="stOut">0</b><i>kg</i></div>
+                <div class="st-stat"><small>STOCK IN</small><b id="stIn">0</b><i>kg</i></div>
+                <div class="st-stat out"><small>LORRY OUT</small><b id="stOut">0</b><i>kg</i></div>
               </div>
-              <div class="st-bal"><small>BALANCE (STORE-LA IRUKKU)</small><b id="stBal">0</b><i>kg</i></div>
+              <div class="st-bal"><small>BALANCE</small><b id="stBal">0</b><i>kg</i></div>
             </div>
             <div class="st-nav2 no-print">
-              <button class="db-btn-ghost" id="stToReport" type="button">&lsaquo; Month Report</button>
+              <button class="db-btn-ghost" id="stToReport" type="button">&lsaquo; Report</button>
               <button class="db-btn-ghost" id="stToLoads" type="button">&#128666; Lorry Load &rsaquo;</button>
             </div>
             <div class="st-actions no-print">
-              <button class="db-btn-primary" id="stCloseMonth" type="button">&#128197; Month close</button>
+              <button class="db-btn-primary" id="stCloseMonth" type="button">&#128197; Close month</button>
             </div>
-            <div class="sup-tab">&#9878;&#65039; Store (Dryer Weight)</div>
+            <div class="sup-tab">&#9878;&#65039; Stock (Dryer Weight)</div>
             <div id="stList"></div>
-            <button class="st-clear no-print" id="stClearAll" type="button">&#128465; Ellaathayum clear pannu</button>
-            <p class="empty swipe-hint no-print">Lorry Load &rarr; swipe pannunga &middot; Month Report &larr; swipe pannunga</p>
+            <button class="st-clear no-print" id="stClearAll" type="button">&#128465; Clear all</button>
+            <p class="empty swipe-hint no-print">Swipe right: Report &middot; Swipe left: Lorry Load</p>
           </div>
 
           <!-- page 3 (right): lorry loads of the running month -->
@@ -2077,10 +2107,10 @@
             </div>
             <h2 class="db-title" style="margin-top:6px;">Lorry Load</h2>
             <div class="st-actions no-print">
-              <button class="db-btn-primary" id="stAddLoad" type="button">&#128666; Lorry load add</button>
+              <button class="db-btn-primary" id="stAddLoad" type="button">&#128666; Add lorry load</button>
             </div>
             <div id="stLoadList"></div>
-            <p class="empty swipe-hint no-print">&rarr; swipe pannina Store-ku thirumba varalam</p>
+            <p class="empty swipe-hint no-print">Swipe right to go back to Store</p>
           </div>
 
         </div>
@@ -2090,23 +2120,23 @@
         <div class="db-sheet" style="height:94dvh;">
           <div class="db-sh-head">
             <span class="db-sh-ic">&#128666;</span>
-            <div style="flex:1;min-width:0;"><div class="db-sh-title display" id="stSheetTitle">Lorry load</div><div class="db-sh-sub">Store-la irundhu lorry-la eduthu poradhu</div></div>
+            <div style="flex:1;min-width:0;"><div class="db-sh-title display" id="stSheetTitle">Lorry load</div><div class="db-sh-sub">Load goes out of stock</div></div>
             <button class="db-sh-x" id="stSheetX" type="button">&#10005;</button>
           </div>
           <div class="db-sh-body">
             <div class="db-lbl" style="margin-top:0;">Date</div>
             <div class="db-datebox"><input type="date" id="stDate" /></div>
-            <div class="db-lbl">Lorry <small>(peyar / number)</small></div>
+            <div class="db-lbl">Lorry <small>(name / number)</small></div>
             <input type="text" id="stLorry" class="st-input" list="stLorryList" placeholder="e.g. TN 01 AB 1234" autocomplete="off" />
             <datalist id="stLorryList"></datalist>
             <div class="db-lbl">Load <small>(kg)</small></div>
             <input type="number" inputmode="decimal" step="0.01" id="stKg" class="db-kg-in" placeholder="0" />
-            <div class="db-lbl">Evadhu date-la irundhu edukkanum? <small>(select pannunga)</small></div>
+            <div class="db-lbl">Take from <small>(select dates)</small></div>
             <div id="stDates"></div>
             <div class="st-plan" id="stPlan"></div>
-            <div class="db-lbl">Note <small>(venumna)</small></div>
-            <input type="text" id="stNote" class="st-input" placeholder="Enga poguthu / yaarukku" autocomplete="off" />
-            <button type="button" class="db-del" id="stDelete">&#128465; Intha load-a delete pannu</button>
+            <div class="db-lbl">Note <small>(optional)</small></div>
+            <input type="text" id="stNote" class="st-input" placeholder="Destination / buyer" autocomplete="off" />
+            <button type="button" class="db-del" id="stDelete">&#128465; Delete this load</button>
           </div>
           <div class="db-sh-foot">
             <div class="db-note" id="stNoteMsg"></div>
@@ -3206,7 +3236,7 @@ function stLoad(){
     stReports.sort((a,b)=>b.month.localeCompare(a.month));      // newest first
     stRebuildActive();
     stRender();
-  }).catch(()=>{ document.getElementById("stList").innerHTML = '<p class="empty">Load aagala. Internet check pannunga.</p>'; });
+  }).catch(()=>{ document.getElementById("stList").innerHTML = '<p class="empty">Could not load. Check internet.</p>'; });
 }
 function stRender(){
   const {rem, view} = stAlloc(null);
@@ -3231,62 +3261,112 @@ function stRender(){
     const teamRows = r.teams.length ? `<div class="st-teams">${r.teams.map((t,i)=>`<div class="st-team t${(i%2)+1}"><span class="lab">${escapeHtml(t.name || ("Team " + (i+1)))}</span><span class="val">${stKgFmt(t.kg)}<small> kg</small></span></div>`).join("")}</div>` : "";
     const takeRows = takers.map(t=>`<div class="kg-p"><span>&#128666; ${escapeHtml(t.l.lorry || "Lorry")}<span class="kg-sub">${fmtCompact(t.l.date)}</span></span><b class="st-out">&minus;${stKgFmt(t.kg)} kg</b></div>`).join("");
     const leftRow = takers.length ? (left<-0.0001
-      ? `<div class="kg-p st-warn"><span>&#9888; Load adhigam</span><b>${stKgFmt(left)} kg</b></div>`
-      : `<div class="kg-p st-left${done ? " fin" : ""}"><span>${done ? "&#10003; Mudinjuchu" : "Meedhi irukku"}</span><b>${stKgFmt(Math.max(0,left))} kg</b></div>`) : "";
+      ? `<div class="kg-p st-warn"><span>&#9888; Over-loaded</span><b>${stKgFmt(left)} kg</b></div>`
+      : `<div class="kg-p st-left${done ? " fin" : ""}"><span>${done ? "&#10003; Finished" : "Remaining"}</span><b>${stKgFmt(Math.max(0,left))} kg</b></div>`) : "";
     const topRow = r.carried
-      ? `<div class="kg-p st-carryrow"><span>&#8617; Munna month-la irundhu<span class="kg-sub">Original ${stKgFmt(r.origKg)} kg</span></span><b class="st-in">${stKgFmt(r.kg)} kg</b></div>`
+      ? `<div class="kg-p st-carryrow"><span>&#8617; Carried from last month<span class="kg-sub">Original ${stKgFmt(r.origKg)} kg</span></span><b class="st-in">${stKgFmt(r.kg)} kg</b></div>`
       : `<div class="kg-p"><span>&#9878;&#65039; Dryer weight</span><b class="st-in">+${stKgFmt(r.kg)} kg</b></div>`;
     return `<div class="kg-day${done && takers.length ? " st-done" : ""}">
       <div class="kg-head"><span class="kg-date">${fmtCompact(r.date)}<small>${dtWd(r.date)}</small></span><span class="kg-total"><small>KG</small><b>${stKgFmt(r.kg)}</b></span></div>
       ${topRow}${teamRows}${takeRows}${leftRow}
     </div>`;
-  }).join("") : '<p class="empty">Store-la edhuvum illa. Dryer Weight page-la <b>Store-ku anuppu</b> button thotta inga varum.</p>';
+  }).join("") : '<p class="empty">No stock yet. Send weights from the Dryer Weight page.</p>';
 
   // lorry load cards (this running month only)
   const ll = document.getElementById("stLoadList");
   ll.innerHTML = stLoads.length ? stLoads.map(l=>{
     const from = (view[l.id]||[]).map(a=> a.date
       ? `<div class="kg-p"><span>&#9878;&#65039; ${fmtCompact(a.date)}<span class="kg-sub">${dtWd(a.date)}</span></span><b class="st-out">${stKgFmt(a.kg)} kg</b></div>`
-      : `<div class="kg-p st-warn"><span>&#9888; Store-la illaadhadhu</span><b>${stKgFmt(a.kg)} kg</b></div>`).join("");
+      : `<div class="kg-p st-warn"><span>&#9888; Not in stock</span><b>${stKgFmt(a.kg)} kg</b></div>`).join("");
     return `<div class="kg-day">
       <div class="kg-head"><span class="kg-date">${fmtCompact(l.date)}<small>${dtWd(l.date)}</small></span><span class="kg-total"><small>LOAD KG</small><b style="color:#FFD08A;">${stKgFmt(l.kg)}</b></span></div>
       <div class="kg-p st-loadrow"><span>&#128666; ${escapeHtml(l.lorry || "Lorry")}${l.note ? `<span class="kg-sub">${escapeHtml(l.note)}</span>` : ""}</span><span class="st-btns no-print"><button type="button" data-st-edit="${l.id}" aria-label="Edit">&#9998;</button></span></div>
       ${from}
     </div>`;
-  }).join("") : '<p class="empty">Indha month-la innum lorry load illa.</p>';
+  }).join("") : '<p class="empty">No lorry loads this month.</p>';
   ll.querySelectorAll("[data-st-edit]").forEach(btn=>btn.addEventListener("click", ()=>stOpen(btn.dataset.stEdit)));
   stRenderReports();
 }
 
-// ---- Month reports (left page) ----
+// ---- Month reports (left page): one clean document per closed month ----
+const STDOC_CSS = `
+  .st-doc { background:#fff; border:1.5px solid #CFDDBE; border-radius:6px; padding:18px 16px 16px; box-shadow:0 4px 14px rgba(0,0,0,.08); color:#1A241C; font-family:'Inter',Arial,sans-serif; margin-bottom:12px; }
+  .doc-head { text-align:center; border-bottom:2px solid #1F5A33; padding-bottom:10px; margin-bottom:12px; }
+  .doc-brand { font-size:11px; font-weight:800; letter-spacing:.14em; color:#5C7A55; }
+  .doc-title { font-family:'Fraunces',Georgia,serif; font-weight:900; font-size:22px; color:#10331F; margin:2px 0; }
+  .doc-sub { font-size:12.5px; color:#4A5B4C; font-weight:600; }
+  .doc-h { font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#1F5A33; margin:14px 0 5px; }
+  table.doc-t { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .doc-t th { text-align:left; background:#EDF4E4; color:#3E5C3A; font-size:10.5px; letter-spacing:.04em; text-transform:uppercase; padding:6px 6px; border-bottom:1.5px solid #B5CBA8; }
+  .doc-t td { padding:6px 6px; border-bottom:1px solid #E4EDDC; vertical-align:top; }
+  .doc-t .r { text-align:right; font-family:'IBM Plex Mono','Courier New',monospace; white-space:nowrap; }
+  .doc-t small { display:block; color:#6B7B66; font-size:10.5px; margin-top:1px; }
+  .doc-t tr.tot td { font-weight:800; border-top:2px solid #1F5A33; border-bottom:none; background:#F4F9EE; }
+  .doc-sum td { font-size:13px; padding:6px 6px; border-bottom:1px dashed #D5E4CB; }
+  .doc-sum tr.fin td { font-weight:900; font-size:15px; border-bottom:none; border-top:2px solid #1F5A33; }
+  .doc-foot { margin-top:14px; font-size:10.5px; color:#7C8F78; text-align:center; }
+  .doc-ok { color:#1F7A3A; font-weight:800; }
+  .st-months { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 10px; }
+  .st-mchip { flex:0 0 auto; padding:9px 14px; border-radius:999px; border:1.5px solid #B5CBA8; background:#fff; color:#1F5A33; font-weight:800; font-size:13px; cursor:pointer; }
+  .st-mchip.on { background:#2F6B3A; color:#fff; border-color:#2F6B3A; }
+  .st-print { width:100%; padding:14px; border-radius:14px; border:none; background:linear-gradient(135deg,#1F5A33,#2E7D45); color:#fff; font-weight:800; font-size:15px; cursor:pointer; }
+`;
+let stRepSel = "";
+function stDocHtml(r){
+  const Rk = (n)=>stKgFmt(n);
+  const stockRows = (r.stock||[]).map(x=>{
+    const left = Number(x.left)||0, loaded = stR2((Number(x.kg)||0) - left);
+    const teams = (x.teams||[]).length ? (x.teams.map(t=>escapeHtml(t.name) + " " + Rk(t.kg)).join(" &middot; ")) : "";
+    return `<tr><td>${fmtCompact(x.date)} ${dtWd(x.date)}<small>${x.carried ? "Carried from last month" : "Dryer weight"}${teams ? " &middot; " + teams : ""}</small></td><td class="r">${Rk(x.kg)}</td><td class="r">${Rk(loaded)}</td><td class="r">${left>0.0001 ? Rk(left) : '<span class="doc-ok">&#10003;</span>'}</td></tr>`;
+  }).join("");
+  const loadRows = (r.loads||[]).map(l=>`<tr><td>${fmtCompact(l.date)} ${dtWd(l.date)}</td><td>${escapeHtml(l.lorry||"Lorry")}<small>${(l.from||[]).map(a=>fmtCompact(a.date) + " (" + Rk(a.kg) + ")").join(" + ")}${l.note ? " &middot; " + escapeHtml(l.note) : ""}</small></td><td class="r">${Rk(l.kg)}</td></tr>`).join("");
+  const carry = (r.stock||[]).filter(x=>Number(x.left)>0.0001);
+  const dts = (r.stock||[]).filter(x=>!x.carried).map(x=>x.date).concat((r.loads||[]).map(l=>l.date)).sort();
+  const from = dts.length ? dts[0] : (r.month + "-01");
+  return `<div class="doc-head"><div class="doc-brand">SHAM COCO PRODUCTION</div><div class="doc-title">Store Report</div><div class="doc-sub">${escapeHtml(stMonthLabel(r.month))} &middot; ${fmtCompact(from)} to ${fmtCompact(r.end)}</div></div>
+    <table class="doc-t doc-sum"><tbody>
+      <tr><td>Opening balance</td><td class="r">${Rk(r.opening)} kg</td></tr>
+      <tr><td>Stock in</td><td class="r">+ ${Rk(r.totalIn)} kg</td></tr>
+      <tr><td>Lorry out</td><td class="r">&minus; ${Rk(r.totalOut)} kg</td></tr>
+      <tr class="fin"><td>Closing balance</td><td class="r">${Rk(r.closing)} kg</td></tr>
+    </tbody></table>
+    <div class="doc-h">Stock</div>
+    <table class="doc-t"><thead><tr><th>Date</th><th class="r">Weight</th><th class="r">Loaded</th><th class="r">Left</th></tr></thead><tbody>${stockRows || '<tr><td colspan="4">No stock</td></tr>'}</tbody></table>
+    <div class="doc-h">Lorry loads</div>
+    <table class="doc-t"><thead><tr><th>Date</th><th>Lorry / taken from</th><th class="r">Kg</th></tr></thead><tbody>${loadRows || '<tr><td colspan="3">No loads</td></tr>'}
+      ${(r.loads||[]).length ? `<tr class="tot"><td colspan="2">Total</td><td class="r">${Rk(r.totalOut)}</td></tr>` : ""}</tbody></table>
+    <div class="doc-h">Carried to next month</div>
+    <table class="doc-t"><tbody>${carry.length ? carry.map(x=>`<tr><td>${fmtCompact(x.date)} ${dtWd(x.date)}</td><td class="r">${Rk(x.left)} kg</td></tr>`).join("") + `<tr class="tot"><td>Total</td><td class="r">${Rk(r.closing)} kg</td></tr>` : '<tr><td>Nothing carried</td><td class="r">0 kg</td></tr>'}</tbody></table>
+    <div class="doc-foot">Closed on ${new Date(r.closedAt || Date.now()).toLocaleDateString("en-IN")}</div>`;
+}
+function stPrintDoc(r){
+  const f = document.createElement("iframe");
+  f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+  document.body.appendChild(f);
+  const d = f.contentWindow.document;
+  d.open();
+  d.write('<!doctype html><html><head><meta charset="utf-8"><title>Store Report ' + stMonthLabel(r.month) + '</title><style>body{margin:18px;font-family:Arial,sans-serif;} ' + STDOC_CSS + '</style></head><body><div class="st-doc" style="box-shadow:none;border:none;">' + stDocHtml(r) + '</div></body></html>');
+  d.close();
+  setTimeout(()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){} setTimeout(()=>f.remove(), 4000); }, 350);
+}
 function stRenderReports(){
   const list = document.getElementById("stReportList"), undo = document.getElementById("stUndoWrap");
   if(!stReports.length){
-    list.innerHTML = '<p class="empty">Innum report illa. Store page-la <b>Month close</b> thotta inga varum.</p>';
+    list.innerHTML = '<p class="empty">No reports yet. Use "Close month" on the Store page.</p>';
     undo.innerHTML = ""; return;
   }
-  list.innerHTML = stReports.map(r=>{
-    const stock = (r.stock||[]).map(x=>`<div class="kg-p"><span>${x.carried ? "&#8617; " : "&#9878;&#65039; "}${fmtCompact(x.date)}<span class="kg-sub">${dtWd(x.date)}${x.carried ? " &middot; munna month-la irundhu" : ""} &middot; ${stKgFmt(x.kg)} kg</span></span><b class="${x.left>0.0001 ? "st-in" : "st-out"}">${x.left>0.0001 ? "Meedhi " + stKgFmt(x.left) : "&#10003; Mudinjuchu"}</b></div>`).join("");
-    const loads = (r.loads||[]).map(l=>`<div class="kg-p" style="align-items:flex-start;"><span>&#128666; ${fmtCompact(l.date)} &middot; ${escapeHtml(l.lorry||"Lorry")}<span class="kg-sub">${(l.from||[]).map(a=>fmtCompact(a.date) + " (" + stKgFmt(a.kg) + ")").join(" + ")}${l.note ? " &middot; " + escapeHtml(l.note) : ""}</span></span><b class="st-out">&minus;${stKgFmt(l.kg)} kg</b></div>`).join("");
-    return `<div class="kg-day st-report">
-      <div class="kg-head"><span class="kg-date">${escapeHtml(stMonthLabel(r.month))}</span><span class="kg-total"><small>CLOSING</small><b>${stKgFmt(r.closing)}</b></span></div>
-      <div class="kg-p"><span>&#8617; Munna month meedhi</span><b>${stKgFmt(r.opening)} kg</b></div>
-      <div class="kg-p"><span>&#9878;&#65039; Store-ku vandhadhu</span><b class="st-in">+${stKgFmt(r.totalIn)} kg</b></div>
-      <div class="kg-p"><span>&#128666; Lorry-la pochu</span><b class="st-out">&minus;${stKgFmt(r.totalOut)} kg</b></div>
-      <div class="kg-p st-left"><span>Month mudiya balance</span><b>${stKgFmt(r.closing)} kg</b></div>
-      <details class="st-det"><summary>Details paaru</summary>
-        <div class="st-detbody">
-          <div class="st-dh">Store (date-wise)</div>${stock || '<div class="kg-p"><span>-</span></div>'}
-          <div class="st-dh">Lorry loads</div>${loads || '<div class="kg-p"><span>Load illa</span></div>'}
-        </div>
-      </details>
-    </div>`;
-  }).join("");
+  if(!stReports.some(r=>r.month===stRepSel)) stRepSel = stReports[0].month;
+  const r = stReports.find(x=>x.month===stRepSel);
+  list.innerHTML = `<div class="st-months no-print">${stReports.map(x=>`<button type="button" class="st-mchip${x.month===stRepSel ? " on" : ""}" data-m="${x.month}">${escapeHtml(new Date(Number(x.month.slice(0,4)), Number(x.month.slice(5))-1, 1).toLocaleString("en-IN", {month:"short", year:"numeric"}))}</button>`).join("")}</div>
+    <div class="st-doc">${stDocHtml(r)}</div>
+    <button class="st-print no-print" id="stPrintDoc" type="button">&#128424; Print / Save PDF</button>`;
+  list.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click", ()=>{ stRepSel = b.dataset.m; stRenderReports(); }));
+  document.getElementById("stPrintDoc").addEventListener("click", ()=>stPrintDoc(r));
   const last = stReports[0];
-  undo.innerHTML = `<button class="st-clear no-print" id="stUndoClose" type="button">&#8617; Last close undo pannu (${escapeHtml(stMonthLabel(last.month))})</button>`;
+  undo.innerHTML = `<button class="st-clear no-print" id="stUndoClose" type="button">&#8617; Undo last close (${escapeHtml(stMonthLabel(last.month))})</button>`;
   document.getElementById("stUndoClose").addEventListener("click", ()=>{
-    if(!confirm(stMonthLabel(last.month) + " close-a undo pannalama? Andha month-oda store / lorry cards thirumba Store pages-la varum.")) return;
-    db.collection("storeReports").doc(last.month).delete().then(()=>stLoad()).catch((e)=>alert("Undo aagala: " + ((e && e.code) || "error")));
+    if(!confirm("Undo the " + stMonthLabel(last.month) + " close? Its cards and loads come back to the Store pages.")) return;
+    db.collection("storeReports").doc(last.month).delete().then(()=>stLoad()).catch((e)=>alert("Undo failed: " + ((e && e.code) || "error")));
   });
 }
 
@@ -3310,16 +3390,16 @@ function stCloseCompute(M){
 }
 document.getElementById("stCloseMonth").addEventListener("click", ()=>{
   const M = stCloseCandidate();
-  if(!M){ alert("Close panna edhuvum illa. (Indha month-la store-ku vandhadhu / lorry load edhuvum illa)"); return; }
+  if(!M){ alert("Nothing to close."); return; }
   const E = stLastDay(M), today = fmtDate(new Date());
-  if(today < E){ alert(stMonthLabel(M) + " innum mudiyala. " + E + " aana aprom (andha naal-layum) close pannalaam."); return; }
+  if(today < E){ alert(stMonthLabel(M) + " has not ended yet. You can close it on " + E + " or later."); return; }
   const r = stCloseCompute(M);
   const finished = r.stock.filter(x=>x.left<=0.0001).length, carry = r.stock.filter(x=>x.left>0.0001);
-  if(!confirm(stMonthLabel(M) + " close pannalama?\n\nMunna meedhi " + stKgFmt(r.opening) + " + vandhadhu " + stKgFmt(r.totalIn) + " \u2212 lorry " + stKgFmt(r.totalOut) + "\n= Month mudiya balance " + stKgFmt(r.closing) + " kg\n\n" + finished + " mudinja card report-ku pogum. " + carry.length + " card (original date-oda, meedhi kg mattum) store-la irukkum. Indha month loads report-ku pogum.")) return;
+  if(!confirm("Close " + stMonthLabel(M) + "?\n\nOpening " + stKgFmt(r.opening) + " + Stock in " + stKgFmt(r.totalIn) + " \u2212 Lorry out " + stKgFmt(r.totalOut) + "\n= Closing balance " + stKgFmt(r.closing) + " kg\n\n" + finished + " finished cards go to the report. " + carry.length + " cards stay (original date, remaining kg).")) return;
   const btn = document.getElementById("stCloseMonth"), label = btn.innerHTML;
   btn.disabled = true; btn.textContent = "Closing...";
   db.collection("storeReports").doc(M).set(r).then(()=>{ btn.disabled = false; btn.innerHTML = label; stLoad(); window.stGoPage(0); })
-    .catch((e)=>{ btn.disabled = false; btn.innerHTML = label; alert("Close aagala: " + ((e && e.code) || "error")); });
+    .catch((e)=>{ btn.disabled = false; btn.innerHTML = label; alert("Close failed: " + ((e && e.code) || "error")); });
 });
 async function stClosedBoundary(){
   try{ const snap = await db.collection("storeReports").get(); let m = ""; snap.forEach(d=>{ const e = (d.data()||{}).end || ""; if(e>m) m = e; }); return m; }
@@ -3346,8 +3426,8 @@ function stRefreshSheet(){
     for(const r of avail){ if(c>=kg-0.0001) break; stSel.add(r.date); c += rem[r.date]; }
   }
   const box = document.getElementById("stDates");
-  box.innerHTML = avail.length ? avail.map(r=>`<label class="st-dr${stSel.has(r.date) ? " on" : ""}"><input type="checkbox" data-d="${r.date}"${stSel.has(r.date) ? " checked" : ""}><span class="st-dd">${fmtCompact(r.date)}<small>${dtWd(r.date)}${r.carried ? " &middot; munna month" : ""}</small></span><b>${stKgFmt(rem[r.date])} kg</b></label>`).join("")
-    : '<p class="empty" style="margin:4px 0;">Intha date varaikkum store-la kg illa.</p>';
+  box.innerHTML = avail.length ? avail.map(r=>`<label class="st-dr${stSel.has(r.date) ? " on" : ""}"><input type="checkbox" data-d="${r.date}"${stSel.has(r.date) ? " checked" : ""}><span class="st-dd">${fmtCompact(r.date)}<small>${dtWd(r.date)}${r.carried ? " &middot; carried" : ""}</small></span><b>${stKgFmt(rem[r.date])} kg</b></label>`).join("")
+    : '<p class="empty" style="margin:4px 0;">No stock up to this date.</p>';
   box.querySelectorAll("input[data-d]").forEach(cb=>cb.addEventListener("change", ()=>{
     stManual = true; if(cb.checked) stSel.add(cb.dataset.d); else stSel.delete(cb.dataset.d); stRefreshSheet();
   }));
@@ -3355,7 +3435,7 @@ function stRefreshSheet(){
   if(kg<=0){ el.innerHTML = ""; return; }
   const selTotal = stR2(Array.from(stSel).reduce((a,d)=>a + (rem[d]||0), 0));
   el.innerHTML = p.plan.map(x=>`<div class="r"><span>${fmtCompact(x.date)} ${dtWd(x.date)}</span><b>${stKgFmt(x.kg)} kg</b></div>`).join("")
-    + (p.short>0.0001 ? `<div class="r bad"><span>&#9888; Select panna dates-la ${stKgFmt(selTotal)} kg thaan irukku</span><b>${stKgFmt(p.short)} kg kuraivu</b></div>` : `<div class="r ok"><span>&#10003; Load</span><b>${stKgFmt(kg)} kg</b></div>`);
+    + (p.short>0.0001 ? `<div class="r bad"><span>&#9888; Selected dates have ${stKgFmt(selTotal)} kg</span><b>Short ${stKgFmt(p.short)} kg</b></div>` : `<div class="r ok"><span>&#10003; Load</span><b>${stKgFmt(kg)} kg</b></div>`);
 }
 function stOpen(id){
   stEditId = id || null;
@@ -3389,23 +3469,23 @@ document.getElementById("stSave").addEventListener("click", ()=>{
   const msg = document.getElementById("stNoteMsg");
   const date = document.getElementById("stDate").value, kg = stR2(document.getElementById("stKg").value);
   const lorry = document.getElementById("stLorry").value.trim(), note = document.getElementById("stNote").value.trim();
-  if(!date){ msg.textContent = "Date pick pannunga."; return; }
-  if(stBoundary && date<=stBoundary){ msg.textContent = "Andha month close aayiduchu. " + stBoundary + " kku aprom ulla date podunga."; return; }
-  if(kg<=0){ msg.textContent = "Load kg podunga."; return; }
+  if(!date){ msg.textContent = "Pick a date."; return; }
+  if(stBoundary && date<=stBoundary){ msg.textContent = "That month is closed. Use a date after " + stBoundary + "."; return; }
+  if(kg<=0){ msg.textContent = "Enter load kg."; return; }
   const {rem} = stAlloc(stEditId), p = stPlan(kg, rem);
-  if(p.short>0.0001){ msg.textContent = "Select panna dates-la " + stKgFmt(p.short) + " kg kuraivu. Innum date select pannunga."; return; }
+  if(p.short>0.0001){ msg.textContent = "Short by " + stKgFmt(p.short) + " kg. Select more dates."; return; }
   const btn = document.getElementById("stSave"), label = btn.innerHTML;
   btn.disabled = true; btn.textContent = "Saving..."; msg.textContent = "";
   const rec = {date, month:monthKey(date), lorry, kg, note, alloc:p.plan, updatedAt:Date.now()};
   const w = stEditId ? db.collection("storeLoads").doc(stEditId).set(rec, {merge:true})
                      : db.collection("storeLoads").add(Object.assign({createdAt:Date.now()}, rec));
   w.then(()=>{ btn.disabled = false; btn.innerHTML = label; stClose(); stLoad(); })
-   .catch((e)=>{ btn.disabled = false; btn.innerHTML = label; const c = (e && e.code) || "error"; msg.textContent = "Save aagala (" + c + ")"; alert("Save aagala: " + c); });
+   .catch((e)=>{ btn.disabled = false; btn.innerHTML = label; const c = (e && e.code) || "error"; msg.textContent = "Save failed (" + c + ")"; alert("Save failed: " + c); });
 });
 document.getElementById("stDelete").addEventListener("click", ()=>{
-  if(!stEditId || !confirm("Intha lorry load-a delete pannalama? Andha kg thirumba store-ku varum.")) return;
+  if(!stEditId || !confirm("Delete this lorry load? The kg returns to stock.")) return;
   db.collection("storeLoads").doc(stEditId).delete().then(()=>{ stClose(); stLoad(); })
-    .catch((e)=>{ alert("Delete aagala: " + ((e && e.code) || "error")); });
+    .catch((e)=>{ alert("Delete failed: " + ((e && e.code) || "error")); });
 });
 
 // ---- Store: swipe  [ Month Report | Store | Lorry Load ] ----
@@ -3458,12 +3538,12 @@ document.getElementById("stClearAll").addEventListener("click", async ()=>{
     const [a, b, c] = await Promise.all([db.collection("storeStock").get(), db.collection("storeLoads").get(), db.collection("storeReports").get()]);
     const sIds = [], lIds = [], rIds = [];
     a.forEach(d=>sIds.push(d.id)); b.forEach(d=>lIds.push(d.id)); c.forEach(d=>rIds.push(d.id));
-    if(!sIds.length && !lIds.length && !rIds.length){ alert("Store-la edhuvum illa."); return; }
-    if(!confirm("Store-la " + sIds.length + " stock date, " + lIds.length + " lorry load, " + rIds.length + " month report irukku.\nELLAATHAYUM delete pannalama? Thirumba edukka mudiyaadhu.\n(Dryer Weight page records delete aagaadhu.)")) return;
-    if(!confirm("Urudhiya? Store ellaam clear aagidum.")) return;
+    if(!sIds.length && !lIds.length && !rIds.length){ alert("Store is empty."); return; }
+    if(!confirm("Store has " + sIds.length + " stock dates, " + lIds.length + " lorry loads, " + rIds.length + " month reports.\nDelete EVERYTHING? This cannot be undone.\n(Dryer Weight records are not deleted.)")) return;
+    if(!confirm("Are you sure? All store data will be cleared.")) return;
     await stDeleteAll("storeStock", sIds); await stDeleteAll("storeLoads", lIds); await stDeleteAll("storeReports", rIds);
     stLoad();
-  }catch(e){ alert("Clear aagala: " + ((e && e.code) || "error")); }
+  }catch(e){ alert("Clear failed: " + ((e && e.code) || "error")); }
 });
 
 // ===================== AUTH: admin email login + worker logins =====================
@@ -3654,7 +3734,9 @@ function stmtCards(rows, opt){
     const sal = Number(r.sal)||0, food = opt.salaryOnly ? 0 : (Number(r.food)||0);
     tSal += sal; tFood += food;
     const parts = [["M", r.m], ["L", r.l], ["E", r.e]].filter(p=>Number(p[1])>0).map(p=>p[0] + " " + R(p[1])).join(" \u00b7 ");
-    const kgRow = r.share!=null ? `<div class="kg-p"><span class="kg-big">${dtKg(r.share)} KG</span><b>${R(sal)}</b></div>` : "";
+    const fxA = Number(r.fx)||0;
+    const kgRow = (r.share!=null ? `<div class="kg-p"><span class="kg-big">${dtKg(r.share)} KG</span><b>${R(sal - fxA)}</b></div>` : "")
+                + (fxA>0 ? `<div class="kg-p"><span class="kg-big">Salary</span><b>${R(fxA)}</b></div>` : "");
     const foodRow = food>0 ? `<div class="kg-p"><span>Food<span class="kg-sub">${parts}</span></span><b>${R(food)}</b></div>` : "";
     return `<div class="kg-day">
       <div class="kg-head"><span class="kg-date">${fmtCompact(r.date)}<small>${dtWd(r.date)}</small></span><span class="kg-total"><small>${opt.salaryOnly ? "SALARY" : "TOTAL"}</small><b>${R(sal + food)}</b></span></div>
@@ -3695,7 +3777,7 @@ function dtOpenKgModal(key){
     names:((dtCurrentPeriod && dtCurrentPeriod.days[r.date]) ? dtCurrentPeriod.days[r.date].workers : [])})));
 }
 function dtRangeText(w){
-  const ds = w.salaryRows.map(r=>r.date).sort();
+  const ds = w.salaryRows.concat(w.fixedRows).map(r=>r.date).sort();
   if(!ds.length) return "";
   return ds[0]===ds[ds.length-1] ? mtShortDate(ds[0]) : (mtShortDate(ds[0]) + " \u2013 " + mtShortDate(ds[ds.length-1]));
 }
@@ -3703,8 +3785,8 @@ function wcBuildDryer(workers){
   const out = {};
   workers.forEach(w=>{
     const c = dtCalc(w), k = nameKey(w.name);
-    out[k] = {days:w.salaryRows.length, salary:c.kg, ded:c.ded, food:c.food, loan:dtLoanOf(w.name), range:dtRangeText(w), kg:w.kg, balance:c.calc,
-      salaryDays: w.salaryRows.map(r=>({date:r.date, dayKg:r.dayKg, count:r.count, share:r.kg, amount:r.amount, names:((dtCurrentPeriod && dtCurrentPeriod.days[r.date]) ? dtCurrentPeriod.days[r.date].workers : [])})),
+    out[k] = {days:w.salaryRows.length, salary:c.kg + c.noKg, ded:c.ded, food:c.food, loan:dtLoanOf(w.name), range:dtRangeText(w), kg:w.kg, balance:c.calc,
+      salaryDays: w.salaryRows.map(r=>({date:r.date, dayKg:r.dayKg, count:r.count, share:r.kg, amount:r.amount, names:((dtCurrentPeriod && dtCurrentPeriod.days[r.date]) ? dtCurrentPeriod.days[r.date].workers : [])})).concat(w.fixedRows.map(r=>({date:r.date, dayKg:0, count:0, share:null, amount:r.amount, fx:true, names:[]}))),
       foodDays: w.foodRows.map(e=>({date:e.date, m:e.morning, l:e.lunch, e:e.evening}))};
   });
   return out;
@@ -3725,13 +3807,13 @@ function wvOpenDetail(team, kind){
   const foodRows = food.length ? food.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(e=>`<div class="wm-day" style="align-items:flex-start;"><span>${mtDateCell(e.date)}<br><span style="font-size:11.5px;color:#6B8664;">Morning ${R(e.m)} &middot; Lunch ${R(e.l)} &middot; Evening ${R(e.e)}</span></span><span class="mono">${R(foodAmt(e))}</span></div>`).join("") + `<div class="wm-day" style="font-weight:800;"><span>Food total</span><span class="mono">${R(t.food)}</span></div>` : `<div class="wm-day"><span style="color:#6B8664;">Food cash entry illa</span><span></span></div>`;
   const dRows = ()=>{
     const by = {};
-    sal.forEach(r=>{ const o = (by[r.date] = by[r.date] || {date:r.date, share:null, sal:0, food:0, m:0, l:0, e:0}); o.share = r.share; o.sal += Number(r.amount)||0; });
-    food.forEach(e=>{ const o = (by[e.date] = by[e.date] || {date:e.date, share:null, sal:0, food:0, m:0, l:0, e:0}); o.food += foodAmt(e); o.m += Number(e.m)||0; o.l += Number(e.l)||0; o.e += Number(e.e)||0; });
+    sal.forEach(r=>{ const o = (by[r.date] = by[r.date] || {date:r.date, share:null, fx:0, sal:0, food:0, m:0, l:0, e:0}); if(r.fx) o.fx += Number(r.amount)||0; else o.share = r.share; o.sal += Number(r.amount)||0; });
+    food.forEach(e=>{ const o = (by[e.date] = by[e.date] || {date:e.date, share:null, fx:0, sal:0, food:0, m:0, l:0, e:0}); o.food += foodAmt(e); o.m += Number(e.m)||0; o.l += Number(e.l)||0; o.e += Number(e.e)||0; });
     return Object.keys(by).map(k=>by[k]);
   };
   const dedExtra = ded>0 ? `<div class="red"><span>Loan kalichadhu</span><b>&minus;${R(ded)}</b></div>` : "";
   if(kind==="salary" && team==="dryer"){
-    mtSheet(name, "Salary " + R(net), stmtCards(dRows().filter(r=>r.share!=null), {salaryOnly:true, extra:dedExtra, totalLabel:ded>0 ? "Salary (loan kalicha pinnadi)" : "Salary", totalValue:net}));
+    mtSheet(name, "Salary " + R(net), stmtCards(dRows().filter(r=>r.share!=null || r.fx>0), {salaryOnly:true, extra:dedExtra, totalLabel:ded>0 ? "Salary (loan kalicha pinnadi)" : "Salary", totalValue:net}));
   } else if(kind==="salary"){
     mtSheet(name, "Salary " + R(net), `<div class="wm-card"><small>Naal-wise salary</small>${salRows}${salTotal}</div>`);
   } else if(kind==="food"){
@@ -3740,7 +3822,7 @@ function wvOpenDetail(team, kind){
     mtSheet(name, "Loan balance " + R(t.loan), `<div class="wm-card"><div class="wm-day" style="font-weight:800;"><span>Ippo loan balance</span><span class="mono" style="color:${t.loan>0 ? "#B33A3A" : "#2F6B3A"};">${R(t.loan)}</span></div>
       <div class="wm-day"><span>Intha salary-la kalichadhu</span><span class="mono">${ded>0 ? "&minus;" + R(ded) : R(0)}</span></div></div>`);
   } else if(kind==="kg"){
-    kgSheet(name, sal);
+    kgSheet(name, sal.filter(r=>!r.fx));
   } else if(kind==="day"){
     return;
   } else if(team==="dryer"){
@@ -7003,20 +7085,25 @@ function dbRenderPrices(){
     if(v>0){ dbPrice[k] = v; try{ localStorage.setItem(DB_PRICE_LS, JSON.stringify(dbPrice)); }catch(_){} dbRenderPrices(); }
   }));
 }
+const DB_FX_LS = "dbFixedLast";
+function dbFxMem(){ try{ return JSON.parse(localStorage.getItem(DB_FX_LS) || "{}"); }catch(e){ return {}; } }
 function dbBuildRows(ds){
   const day = dtCurrentPeriod && dtCurrentPeriod.days[ds];
   const foods = dtFoodCashCache.filter(e=>e.date===ds);
   const rows = [];
   const add = (nm)=>{
     let r = rows.find(x=>x.name.trim().toLowerCase()===nm.trim().toLowerCase());
-    if(!r){ r = {name:nm.trim(),on:false,m:0,l:0,e:0}; rows.push(r); }
+    if(!r){ r = {name:nm.trim(),on:false,m:0,l:0,e:0,mode:"kg",fx:0}; rows.push(r); }
     return r;
   };
   dtKnownWorkerNames.forEach(add);
-  if(day) day.workers.forEach(nm=>{ add(nm).on = true; });
+  if(day){
+    (day.workers||[]).forEach(nm=>{ add(nm).on = true; });
+    (Array.isArray(day.fixed) ? day.fixed : []).forEach(f=>{ const r = add(f.name); r.on = true; r.mode = "fixed"; r.fx = Number(f.amount)||0; });
+  }
   foods.forEach(f=>{ const r = add(f.name); r.on = true; r.m += f.morning; r.l += f.lunch; r.e += f.evening; });
   dbRows = rows;
-  dbEl("dbKg").value = day ? day.kg : "";
+  dbEl("dbKg").value = (day && Number(day.kg)>0) ? day.kg : "";
   return !!(day || foods.length);
 }
 function dbLoadDate(ds){
@@ -7050,8 +7137,9 @@ function dbRenderRows(){
   wrap.innerHTML = dbRows.map((r,i)=>{
     const amt = r.m + r.l + r.e;
     const tg = ["M","L","E"].map(k=>`<button type="button" class="db-mt${r[dbMealKey[k]]>0?" on":""}" data-i="${i}" data-k="${k}">${k}</button>`).join("");
-    const right = r.on ? (amt>0 ? "&#8377;"+rupee(amt) : "&ndash;") : `<button type="button" class="db-rm" data-rm="${i}" title="List-la irundhu remove">&times;</button>`;
-    return `<div class="db-wr${r.on?"":" off"}"><button type="button" class="db-ck${r.on?" on":""}" data-ck="${i}">${r.on?"&#10003;":""}</button><span class="db-wn">${escapeHtml(r.name)}</span>${tg}<span class="db-wa">${right}</span></div>`;
+    const right = r.on ? (amt>0 ? "&#8377;"+rupee(amt) : "&ndash;") : `<button type="button" class="db-rm" data-rm="${i}" title="Remove from list">&times;</button>`;
+    const mode = r.on ? `<div class="db-wr2"><div class="db-seg"><button type="button" data-mode="kg" data-i="${i}" class="${r.mode!=="fixed" ? "on" : ""}">KG work</button><button type="button" data-mode="fixed" data-i="${i}" class="${r.mode==="fixed" ? "on" : ""}">Salary</button></div>${r.mode==="fixed" ? `<input type="number" inputmode="decimal" class="db-fx" data-i="${i}" placeholder="Amount &#8377;" value="${r.fx||""}" />` : ""}</div>` : "";
+    return `<div class="db-wr${r.on?"":" off"}"><button type="button" class="db-ck${r.on?" on":""}" data-ck="${i}">${r.on?"&#10003;":""}</button><span class="db-wn">${escapeHtml(r.name)}</span>${tg}<span class="db-wa">${right}</span>${mode}</div>`;
   }).join("");
   wrap.querySelectorAll("[data-ck]").forEach(b=>b.addEventListener("click", ()=>{
     const r = dbRows[+b.dataset.ck]; r.on = !r.on; if(!r.on){ r.m = r.l = r.e = 0; }
@@ -7063,9 +7151,17 @@ function dbRenderRows(){
     r[key] = r[key]>0 ? 0 : dbPrice[b.dataset.k];
     dbRenderRows();
   }));
+  wrap.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click", ()=>{
+    const r = dbRows[+b.dataset.i]; r.mode = b.dataset.mode;
+    if(r.mode==="fixed" && !(r.fx>0)) r.fx = Number(dbFxMem()[r.name.toLowerCase()]) || 0;
+    dbRenderRows();
+  }));
+  wrap.querySelectorAll(".db-fx").forEach(inp=>inp.addEventListener("input", ()=>{
+    dbRows[+inp.dataset.i].fx = Number(inp.value)||0; dbUpdateSummary();
+  }));
   wrap.querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click", ()=>{
     const r = dbRows[+b.dataset.rm];
-    if(!confirm(`"${r.name}" ah worker list-la irundhu remove pannalama? (Pazhaiya records touch aagaadhu)`)) return;
+    if(!confirm(`Remove "${r.name}" from the worker list? (Old records are not changed)`)) return;
     dtKnownWorkerNames = dtKnownWorkerNames.filter(n=>n.toLowerCase()!==r.name.toLowerCase());
     db.collection("dryerWorkerNames").doc(nameKey(r.name)).delete().catch(()=>{});
     dbRows.splice(+b.dataset.rm, 1);
@@ -7077,21 +7173,24 @@ function dbRenderRows(){
 function dbUpdateSummary(){
   const kg = Number(dbEl("dbKg").value)||0;
   const on = dbRows.filter(r=>r.on);
-  const n = on.length;
+  const kgW = on.filter(r=>r.mode!=="fixed"), fxW = on.filter(r=>r.mode==="fixed");
+  const n = kgW.length;
   const share = (kg>0 && n>0) ? kg/n : 0;
   const sal = share*RATE_PER_KG;
   let html = "";
   if(kg>0){
     html += `<div class="db-s1">${dtKg(kg)} KG &times; &#8377;${RATE_PER_KG} = &#8377;${rupee(kg*RATE_PER_KG)}</div>`;
-    html += n>0 ? `<div class="db-s2">${n} worker${n>1?"s":""} &rarr; ovvoruthar-kum ${dtKg(share)} KG = &#8377;${rupee(sal)}</div>` : `<div class="db-s2">Worker select pannunga</div>`;
-  } else {
-    html += `<div class="db-s2">KG innum illa &mdash; food mattum save aagum</div>`;
+    html += n>0 ? `<div class="db-s2">${n} KG worker${n>1?"s":""} &rarr; each ${dtKg(share)} KG = &#8377;${rupee(sal)}</div>` : `<div class="db-s2">Select a worker for KG work</div>`;
+  } else if(!fxW.length){
+    html += `<div class="db-s2">No KG yet &mdash; only food will be saved</div>`;
   }
   let foodTotal = 0, grand = 0;
   on.forEach(r=>{
     const f = r.m + r.l + r.e; foodTotal += f;
-    const t = sal + f; grand += t;
-    const label = kg>0 ? ("&#8377;"+rupee(sal) + (f>0 ? " + &#8377;"+rupee(f) : "")) : ("food &#8377;"+rupee(f));
+    const base = r.mode==="fixed" ? (Number(r.fx)||0) : sal;
+    const t = base + f; grand += t;
+    const label = r.mode==="fixed" ? ("salary &#8377;" + rupee(base) + (f>0 ? " + &#8377;" + rupee(f) : ""))
+      : (kg>0 ? ("&#8377;" + rupee(sal) + (f>0 ? " + &#8377;" + rupee(f) : "")) : ("food &#8377;" + rupee(f)));
     html += `<div class="db-s3"><span>${escapeHtml(r.name)} ${label}</span><b>&#8377;${rupee(t)}</b></div>`;
   });
   html += `<div class="db-s4"><span>Food total &#8377;${rupee(foodTotal)}</span><b>&#8377;${rupee(grand)}</b></div>`;
@@ -7115,14 +7214,16 @@ function dbSaveFood(ds, list){
   });
 }
 // KG for one date inside the open salary period (kg<=0 removes that date's KG)
-function dbSaveKg(ds, kg, workers){
+function dbSaveKg(ds, kg, workers, fixed){
+  fixed = fixed || [];
   return db.collection("dryerPeriods").get().then(snap=>{
     const open = [];
     snap.forEach(doc=>{ const d = doc.data(); if(d.status==="open") open.push({id:doc.id, periodStart:d.periodStart||"", days:d.days||{}}); });
     open.sort((a,b)=>(b.periodStart||"").localeCompare(a.periodStart||""));
     const target = open[0] || null;
-    if(kg>0){
-      const entry = {kg, workers};
+    if(kg>0 || fixed.length>0){
+      const entry = {kg:kg>0 ? kg : 0, workers:kg>0 ? workers : []};
+      if(fixed.length) entry.fixed = fixed;
       if(target) return db.collection("dryerPeriods").doc(target.id).update({days:{...target.days, [ds]:entry}});
       return db.collection("dryerPeriods").add({periodStart:ds, status:"open", days:{[ds]:entry}, createdAt:Date.now()});
     }
@@ -7158,24 +7259,29 @@ dbEl("dbSave").addEventListener("click", ()=>{
   const ds = dbEl("dbDate").value;
   const kg = Number(dbEl("dbKg").value)||0;
   const on = dbRows.filter(r=>r.on);
+  const kgW = on.filter(r=>r.mode!=="fixed"), fxW = on.filter(r=>r.mode==="fixed");
   const food = on.filter(r=>r.m+r.l+r.e>0);
   const existing = !!(dtCurrentPeriod && dtCurrentPeriod.days[ds]) || dtFoodCashCache.some(e=>e.date===ds);
   if(!ds){ note.textContent = "Date pick pannunga."; return; }
-  if(kg<=0 && food.length===0 && !existing){ note.textContent = "KG illa-na, food aavadhu podunga."; return; }
-  if(kg>0 && on.length===0){ note.textContent = "Oru worker select pannunga."; return; }
+  const noAmt = fxW.find(r=>!(Number(r.fx)>0));
+  if(noAmt){ note.textContent = "Enter salary amount for " + noAmt.name + "."; return; }
+  if(kg<=0 && food.length===0 && fxW.length===0 && !existing){ note.textContent = "Enter KG, salary or food."; return; }
+  if(kg>0 && kgW.length===0){ note.textContent = "Select a worker for KG work (or clear KG)."; return; }
+  const mem = dbFxMem(); fxW.forEach(r=>{ mem[r.name.toLowerCase()] = r.fx; });
+  try{ localStorage.setItem(DB_FX_LS, JSON.stringify(mem)); }catch(e){}
   const btn = dbEl("dbSave"), label = btn.innerHTML;
   btn.disabled = true; btn.textContent = "Saving...";
   note.style.color = ""; note.textContent = "";
-  const slow = setTimeout(()=>{ note.textContent = "Internet romba slow... konjam wait pannunga, thirumba tap pannaadheenga."; }, 7000);
+  const slow = setTimeout(()=>{ note.textContent = "Internet is slow... please wait, do not tap again."; }, 7000);
   const done = ()=>{ clearTimeout(slow); btn.disabled = false; btn.innerHTML = label; };
-  dbSaveFood(ds, food).then(()=>dbSaveKg(ds, kg, on.map(r=>r.name))).then(()=>{
+  dbSaveFood(ds, food).then(()=>dbSaveKg(ds, kg, kgW.map(r=>r.name), fxW.map(r=>({name:r.name, amount:Number(r.fx)})))).then(()=>{
     done(); note.textContent = "";
     dbClose(); dtLoadPeriods();
   }).catch((e)=>{
     done();
     const code = (e && (e.code || e.message)) || "error";
-    note.textContent = "Save aagala (" + code + ")";
-    alert("Save aagala: " + code + "\nInternet check pannunga. Thirumba thirumba same error vandha indha message-a anuppunga.");
+    note.textContent = "Save failed (" + code + ")";
+    alert("Save failed: " + code + "\nCheck internet. If it keeps happening, send this message.");
   });
 });
 dbEl("dbDelete").addEventListener("click", ()=>{
@@ -7221,8 +7327,10 @@ function dtRenderPeriodCard(){
     const d = days[ds];
     const kg = d ? (Number(d.kg)||0) : 0;
     const workers = d ? d.workers.slice() : [];
+    const fixedList = d && Array.isArray(d.fixed) ? d.fixed : [];
     const foods = foodByDate[ds] || [];
     const names = workers.slice();
+    fixedList.forEach(f=>{ if(!names.some(x=>x.trim().toLowerCase()===f.name.trim().toLowerCase())) names.push(f.name); });
     foods.map(f=>f.name).sort((a,b)=>a.localeCompare(b)).forEach(nm=>{
       if(!names.some(x=>x.trim().toLowerCase()===nm.trim().toLowerCase())) names.push(nm);
     });
@@ -7234,24 +7342,28 @@ function dtRenderPeriodCard(){
       const food = m + l + e;
       const inDay = workers.some(w=>w.trim().toLowerCase()===key);
       const kgShare = (inDay && kg>0) ? kg/workers.length : null;
-      const sal = kgShare===null ? null : kgShare*RATE_PER_KG;
+      const fx = fixedList.find(f=>f.name.trim().toLowerCase()===key);
+      const fxAmt = fx ? (Number(fx.amount)||0) : 0;
+      const sal = kgShare!==null ? kgShare*RATE_PER_KG : (fxAmt>0 ? fxAmt : null);
       const total = (sal||0) + food;
       tKg += kgShare||0; tFood += food; tSal += sal||0; tAll += total;
       const chip = (c,v)=>`<span class="db-chip${v>0?" on":""}">${c}</span>`;
       return `<div class="db-grid db-tr">
-        <span class="db-nm">${escapeHtml(nm)}</span>
+        <span class="db-nm">${escapeHtml(nm)}${fxAmt>0 ? '<small class="db-tag">Salary</small>' : ""}</span>
         <span class="db-num">${kgShare===null ? "&ndash;" : dtKg(kgShare)}</span>
         <span class="db-food"><span class="db-chips">${chip("M",m)}${chip("L",l)}${chip("E",e)}</span><span class="db-num db-famt">${food>0 ? rupee(food) : "&ndash;"}</span></span>
         <span class="db-num">${sal===null ? "&ndash;" : rupee(sal)}</span>
         <span class="db-num db-strong">${rupee(total)}</span>
       </div>`;
     }).join("");
-    const kgHead = kg>0 ? dtKg(kg) : (ds===last ? "?" : "&ndash;");
-    const totalRow = kg>0 ? `<div class="db-grid db-tr db-total"><span class="db-nm">TOTAL</span><span class="db-num">${dtKg(tKg)}</span><span class="db-num db-famt">${rupee(tFood)}</span><span class="db-num">${rupee(tSal)}</span><span class="db-num db-strong">${rupee(tAll)}</span></div>` : "";
+    const fixedTotal = fixedList.reduce((a,f)=>a + (Number(f.amount)||0), 0);
+    const kgHead = kg>0 ? dtKg(kg) : (fixedTotal>0 ? "&#8377;" + rupee(fixedTotal) : (ds===last ? "?" : "&ndash;"));
+    const headLabel = (kg<=0 && fixedTotal>0) ? "SALARY" : "TOTAL KG";
+    const totalRow = (kg>0 || fixedTotal>0) ? `<div class="db-grid db-tr db-total"><span class="db-nm">TOTAL</span><span class="db-num">${dtKg(tKg)}</span><span class="db-num db-famt">${rupee(tFood)}</span><span class="db-num">${rupee(tSal)}</span><span class="db-num db-strong">${rupee(tAll)}</span></div>` : "";
     return `<div class="db-day">
       <div class="db-day-head">
         <div><span class="db-date">${fmtCompact(ds)}</span><span class="db-wd">${dtWd(ds)}</span></div>
-        <div class="db-kg"><small>TOTAL KG</small><b>${kgHead}</b></div>
+        <div class="db-kg"><small>${headLabel}</small><b>${kgHead}</b></div>
         <button class="db-edit no-print" data-dbedit="${ds}" title="Edit">&#9998;</button>
       </div>
       <div class="db-grid db-th"><span>NAME</span><span class="db-num">KG</span><span class="db-num db-fcenter">FOOD</span><span class="db-num">SALARY</span><span class="db-num">TOTAL</span></div>
@@ -7336,7 +7448,7 @@ function dtWorkerDetails(){
   const map = {};
   const get = (nm)=>{
     const key = String(nm||"").trim().toLowerCase();
-    if(!map[key]) map[key] = {name:String(nm||"").trim(), salaryRows:[], foodRows:[], salary:0, kg:0, food:0, noKg:0, actual:null};
+    if(!map[key]) map[key] = {name:String(nm||"").trim(), salaryRows:[], fixedRows:[], foodRows:[], salary:0, kg:0, food:0, noKg:0, fixed:0, actual:null};
     return map[key];
   };
   const p = dtCurrentPeriod;
@@ -7351,6 +7463,13 @@ function dtWorkerDetails(){
         w.salaryRows.push({date:ds, kg:kgShare, amount, dayKg:Number(d.kg)||0, count:n});
         w.salary += amount; w.kg += kgShare;
       });
+      // normal salary workers of that day (fixed amount, not part of the KG split)
+      (Array.isArray(d.fixed) ? d.fixed : []).forEach(f=>{
+        const amt = Number(f.amount)||0; if(!f.name || amt<=0) return;
+        const w = get(f.name);
+        w.fixedRows.push({date:ds, amount:amt});
+        w.fixed += amt; w.noKg += amt;      // noKg = "normal salary" in every total / payment below
+      });
     });
   }
   dtFoodCashCache.forEach(e=>{
@@ -7362,7 +7481,7 @@ function dtWorkerDetails(){
   Object.keys(extras).forEach(k=>{
     const e = extras[k] || {};
     const w = get(e.name || k);
-    w.noKg = Number(e.noKg)||0;
+    w.noKg += Number(e.noKg)||0;
     w.actual = (e.actual===null || e.actual===undefined || e.actual==="") ? null : Number(e.actual);
   });
   return Object.values(map).sort((a,b)=>a.name.localeCompare(b.name));
@@ -7418,15 +7537,16 @@ function dtOpenWorkerModal(key, mode){
   // bank-statement style table: one row per date
   const byDate = {};
   w.salaryRows.forEach(r=>{ (byDate[r.date] = byDate[r.date] || {sal:null, food:0}).sal = r; });
+  w.fixedRows.forEach(r=>{ (byDate[r.date] = byDate[r.date] || {sal:null, food:0}).fx = r.amount; });
   w.foodRows.forEach(e=>{ (byDate[e.date] = byDate[e.date] || {sal:null, food:0}).food += e.total; });
   const dates = Object.keys(byDate).sort();
   const stRows = dates.map(ds=>{
     const r = byDate[ds], fe = w.foodRows.filter(e=>e.date===ds);
     const sum = (k)=>fe.reduce((x,e)=>x + (Number(e[k])||0), 0);
-    return {date:ds, share:r.sal ? r.sal.kg : null, sal:r.sal ? r.sal.amount : 0, food:r.food, m:sum("morning"), l:sum("lunch"), e:sum("evening")};
+    return {date:ds, share:r.sal ? r.sal.kg : null, fx:r.fx||0, sal:(r.sal ? r.sal.amount : 0) + (r.fx||0), food:r.food, m:sum("morning"), l:sum("lunch"), e:sum("evening")};
   });
   const tableHtml = stmtCards(stRows);
-  const salaryTableHtml = stmtCards(stRows.filter(r=>r.share!=null), {salaryOnly:true});
+  const salaryTableHtml = stmtCards(stRows.filter(r=>r.share!=null || r.fx>0), {salaryOnly:true});
 
   const foodEntriesHtml = w.foodRows.length ? `<div class="wm-card"><small>Food entries (edit / delete)</small>` +
     w.foodRows.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>
@@ -7583,6 +7703,7 @@ function dtRefreshNumbers(workers){
   set("dttActual", "\u20b9" + rupee(t.actual));
   set("dttDiff", dtSigned(t.actual - t.calc));
   const lr = document.getElementById("dttLoanRow"); if(lr) lr.style.display = t.ded>0 ? "" : "none";
+  const nr = document.getElementById("dttNoKgRow"); if(nr) nr.style.display = t.noKg>0 ? "" : "none";
   set("dtpWorkersCountChip", workers.length + " Worker" + (workers.length===1 ? "" : "s"));
   set("dtpTotalDaysVal", String(dtCurrentPeriod ? Object.keys(dtCurrentPeriod.days||{}).length : 0));
   return t;
@@ -7598,7 +7719,7 @@ function dtCopyDetails(){
   const lines = workers.map(w=>{
     const c = dtCalc(w);
     t.kg+=c.kg; t.food+=c.food; t.noKg+=c.noKg; t.ded+=c.ded; t.calc+=c.calc; t.actual+=c.actual;
-    return `${w.name.toUpperCase()}: KG ${R(c.kg)} + Food ${R(c.food)} - Loan ${R(c.ded)} = ${R(c.calc)}`;
+    return `${w.name.toUpperCase()}: KG ${R(c.kg)}${c.noKg>0 ? " + Normal " + R(c.noKg) : ""} + Food ${R(c.food)} - Loan ${R(c.ded)} = ${R(c.calc)}`;
   });
   return `Dryer Team Salary${range ? " (" + range + ")" : ""}\n\n` + lines.join("\n") +
     `\n\nKG Amount: ${R(t.kg)}\nFood Cash: ${R(t.food)}\nLoan Deduction: ${R(t.ded)}\n` +
@@ -7664,13 +7785,13 @@ function dtRenderFoodCashInCard(){
           <span class="mtd-av">${person}</span>
           <div class="mtd-who">
             <span class="mtd-name">${escapeHtml(w.name.toUpperCase())}</span>
-            <span class="mtd-date">${days ? dtRangeText(w) : "KG entry illa"}</span>
+            <span class="mtd-date">${(days || w.fixedRows.length) ? dtRangeText(w) : "No entry"}</span>
           </div>
           <div class="mtd-balbox"><small>BALANCE</small><b class="dtc-calc">\u20b9${rupee(c.calc)}</b></div>
         </div>
         <div class="mtd-strip">
           ${item("kg", "t-day", dtKg(w.kg), "KG")}
-          ${item("salary", "", rupee(c.kg), "SALARY")}
+          ${item("salary", "", rupee(c.kg + c.noKg), "SALARY")}
           ${item("food", "", rupee(c.food), "FOOD CASH")}
           ${item("loan", loan>0 ? "has" : "", rupee(loan), "LOAN")}
           ${item("ded", c.ded>0 ? "on" : "", rupee(c.ded), "LOAN KALICHADHU")}
@@ -7718,6 +7839,14 @@ function dtPayPeriod(period, note, onDone, opts){
     d.workers.forEach(nm=>{
       salaryByName[nm] = (salaryByName[nm]||0) + perWorker;
       daysByName[nm] = (daysByName[nm]||0) + 1;
+    });
+  });
+  days.forEach(ds=>{                      // normal salary workers
+    (Array.isArray(period.days[ds].fixed) ? period.days[ds].fixed : []).forEach(f=>{
+      const amt = Number(f.amount)||0; if(!f.name || amt<=0) return;
+      let key = Object.keys(salaryByName).find(x=>nameKey(x)===nameKey(f.name));
+      if(!key){ key = String(f.name).trim(); salaryByName[key] = 0; daysByName[key] = 0; }
+      salaryByName[key] += amt; daysByName[key] = (daysByName[key]||0) + 1;
     });
   });
   const extras = period.workerExtras || {};
@@ -7795,7 +7924,7 @@ document.getElementById("dtpPaySalaryBtn").addEventListener("click", ()=>{
   });
   const R = (n)=>"\u20b9" + rupee(n);
   const msg = "Salary pay pannalama?\n\nKG amount: " + R(kgAmt) + "\nFood cash: " + R(food) +
-    (noKg>0 ? ("\nSalary without KG: " + R(noKg)) : "") +
+    (noKg>0 ? ("\nNormal salary: " + R(noKg)) : "") +
     (ded>0 ? ("\nLoan kalichadhu: \u2212" + R(ded)) : "") +
     "\n\nCalculated total: " + R(calc) +
     ((actual!==calc) ? ("\nActual total paid: " + R(actual) + "\nDifference: " + dtSigned(actual-calc)) : "");
@@ -7830,7 +7959,8 @@ function dtRenderPreviousRecords(){
     let totalKg = 0;
     days.forEach(ds=>{ totalKg += Number(p.days[ds].kg)||0; });
     const noKgSum = Object.values(p.workerExtras||{}).reduce((sum,e)=>sum+(Number(e.noKg)||0),0);
-    const totalSalary = totalKg*RATE_PER_KG + noKgSum;
+    const fixedSum = days.reduce((a,ds)=>a + (Array.isArray(p.days[ds].fixed) ? p.days[ds].fixed : []).reduce((x,f)=>x + (Number(f.amount)||0), 0), 0);
+    const totalSalary = totalKg*RATE_PER_KG + noKgSum + fixedSum;
     const rangeLabel = days.length===1 ? fmtCompact(days[0]) : `${fmtCompact(days[0])} \u2013 ${fmtCompact(days[days.length-1])}`;
 
     const periodFood = dtFoodCashForPeriod(p);
@@ -7842,7 +7972,8 @@ function dtRenderPreviousRecords(){
       const d = p.days[ds];
       const dTotal = (Number(d.kg)||0)*RATE_PER_KG;
       const perWorker = d.workers.length>0 ? dTotal/d.workers.length : 0;
-      const workerLines = d.workers.map(nm=>`<div class="dtp-day-worker-line"><span>${escapeHtml(nm.toUpperCase())}</span><span class="amt">\u20b9${rupee(perWorker)}</span></div>`).join("");
+      const workerLines = d.workers.map(nm=>`<div class="dtp-day-worker-line"><span>${escapeHtml(nm.toUpperCase())}</span><span class="amt">\u20b9${rupee(perWorker)}</span></div>`).join("")
+        + (Array.isArray(d.fixed) ? d.fixed : []).map(f=>`<div class="dtp-day-worker-line"><span>${escapeHtml(String(f.name).toUpperCase())} (salary)</span><span class="amt">\u20b9${rupee(f.amount)}</span></div>`).join("");
       return `<div class="dtp-day-row">
         <div class="dtp-day-row-head"><span class="dtp-day-row-date">${fmtCompact(ds)}</span></div>
         <div class="dtp-day-row-kg">${d.kg} KG \u00d7 \u20b9${RATE_PER_KG} = \u20b9${rupee(dTotal)} \u00f7 ${d.workers.length} worker${d.workers.length>1?"s":""}</div>
@@ -8518,7 +8649,7 @@ document.getElementById("dwSaveBtn").addEventListener("click", ()=>{
   const note = document.getElementById("dwSaveNote");
   const teams = dwCollectTeams();
   if(!teams.some(t=>t.values.length>0)){
-    note.textContent = "Weight entha value-um podunga.";
+    note.textContent = "Enter a weight first.";
     setTimeout(()=>{ note.textContent=""; }, 1500);
     return;
   }
@@ -8550,14 +8681,14 @@ async function dwSendToStore(ds, teamTotals){
 document.getElementById("dwStoreBtn").addEventListener("click", ()=>{
   const note = document.getElementById("dwSaveNote");
   const teams = dwCollectTeams();
-  if(!teams.some(t=>t.values.length>0)){ note.textContent = "Weight entha value-um podunga."; setTimeout(()=>{ note.textContent=""; }, 1500); return; }
+  if(!teams.some(t=>t.values.length>0)){ note.textContent = "Enter a weight first."; setTimeout(()=>{ note.textContent=""; }, 1500); return; }
   const flat = []; teams.forEach(t=>t.values.forEach(v=>flat.push(v)));
   const ds = dwSelectedDate;
   note.textContent = "Saving...";
   dwPersistPromise = db.collection("dryerWeight").doc(ds).set({date:ds, month:monthKey(ds), teams, values:flat})
     .then(()=>dwSendToStore(ds, teams.filter(t=>t.values.length>0).map(t=>({name:t.name, kg:t.values.reduce((s,v)=>s+(Number(v)||0),0)}))))
-    .then(()=>{ note.textContent = "Saved. Store-ku anuppiyachu \u2713"; setTimeout(()=>{ note.textContent=""; }, 2500); dwLoadRecords(); })
-    .catch((e)=>{ note.textContent = (e && e.code==="month-closed") ? "Saved. Aana andha month store-la close aayiduchu, store-ku anuppa mudiyaadhu." : "Aagala (" + ((e && e.code) || "check internet") + ")"; });
+    .then(()=>{ note.textContent = "Saved & sent to Store \u2713"; setTimeout(()=>{ note.textContent=""; }, 2500); dwLoadRecords(); })
+    .catch((e)=>{ note.textContent = (e && e.code==="month-closed") ? "Saved. That month is closed, so it cannot be sent to Store." : "Failed (" + ((e && e.code) || "check internet") + ")"; });
 });
 document.getElementById("dwPrintBtn").addEventListener("click", ()=>window.print());
 
@@ -8601,17 +8732,17 @@ function dwLoadRecords(){
         </div>
         <div class="dt-record-date">${fmtNice(r.date)} &middot; ${r.count} entries</div>
         ${(()=>{ const sk = sent[r.date], now = stR2(r.total);
-          if(sk===undefined) return `<button class="dw-store-btn no-print" data-tostore="${r.date}">&#128230; Store-ku anuppu</button>`;
-          if(Math.abs(sk-now)<0.005) return `<button class="dw-store-btn ok no-print" disabled>&#10003; Store-la irukku</button>`;
-          return `<button class="dw-store-btn diff no-print" data-tostore="${r.date}">&#128260; Store update (${stKgFmt(sk)} &rarr; ${stKgFmt(now)})</button>`; })()}
+          if(sk===undefined) return `<button class="dw-store-btn no-print" data-tostore="${r.date}">&#128230; Send to Store</button>`;
+          if(Math.abs(sk-now)<0.005) return `<button class="dw-store-btn ok no-print" disabled>&#10003; In Store</button>`;
+          return `<button class="dw-store-btn diff no-print" data-tostore="${r.date}">&#128260; Update Store (${stKgFmt(sk)} &rarr; ${stKgFmt(now)})</button>`; })()}
         ${r.teamTotals.length>1 ? `<div class="dt-record-date">${r.teamTotals.map(t=>dwEsc(t.name)+": "+t.kg.toFixed(2)).join(" &middot; ")}</div>` : ""}
       </div>
     `).join("");
     container.querySelectorAll("[data-tostore]").forEach(btn=>{
       btn.addEventListener("click", ()=>{
         const r = records.find(x=>x.date===btn.dataset.tostore); if(!r) return;
-        btn.disabled = true; btn.textContent = "Anuppuren...";
-        dwSendToStore(r.date, r.teamTotals).then(()=>dwLoadRecords()).catch((e)=>{ btn.disabled = false; alert((e && e.code==="month-closed") ? "Andha month store-la close aayiduchu. Store-ku anuppa mudiyaadhu." : "Aagala: " + ((e && e.code) || "check internet")); });
+        btn.disabled = true; btn.textContent = "Sending...";
+        dwSendToStore(r.date, r.teamTotals).then(()=>dwLoadRecords()).catch((e)=>{ btn.disabled = false; alert((e && e.code==="month-closed") ? "That month is closed. Cannot send to Store." : "Failed: " + ((e && e.code) || "check internet")); });
       });
     });
     container.querySelectorAll("[data-editdate]").forEach(btn=>{
@@ -8624,7 +8755,7 @@ function dwLoadRecords(){
     container.querySelectorAll("[data-deldate]").forEach(btn=>{
       btn.addEventListener("click", ()=>{
         const dateToDelete = btn.dataset.deldate;
-        if(!confirm(`${fmtNice(dateToDelete)} oda weight record-a delete pannalama? Ithu thirumba edukka mudiyaadhu. (Store-ku anuppina kg delete aagaadhu.)`)) return;
+        if(!confirm(`${fmtNice(dateToDelete)} oda weight record-a delete pannalama? Ithu thirumba edukka mudiyaadhu. (Kg already sent to Store is kept.)`)) return;
         db.collection("dryerWeight").doc(dateToDelete).delete().then(()=>{
           if(dwSelectedDate === dateToDelete){
             dwLoadDay(dwSelectedDate);
