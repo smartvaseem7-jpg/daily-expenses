@@ -1216,6 +1216,29 @@
   .st-mchip { flex:0 0 auto; padding:9px 14px; border-radius:999px; border:1.5px solid #B5CBA8; background:#fff; color:#1F5A33; font-weight:800; font-size:13px; cursor:pointer; }
   .st-mchip.on { background:#2F6B3A; color:#fff; border-color:#2F6B3A; }
   .st-print { width:100%; padding:14px; border-radius:14px; border:none; background:linear-gradient(135deg,#1F5A33,#2E7D45); color:#fff; font-weight:800; font-size:15px; cursor:pointer; }
+
+  /* report page: small month cards */
+  .st-rgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:4px 2px 14px; }
+  .st-rcard { display:flex; flex-direction:column; align-items:center; gap:2px; padding:14px 6px; border-radius:16px; border:1.5px solid #C5DAB5; background:linear-gradient(135deg,#F4F9EE,#E4EFDB); cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.07); font-family:inherit; }
+  .st-rcard .mo { font-family:'Fraunces',serif; font-weight:900; font-size:22px; color:#17402A; line-height:1.1; }
+  .st-rcard .yr { font-size:12px; font-weight:800; color:#6B8664; }
+  .st-rcard:active { transform:scale(.97); }
+  #stDocBody { box-shadow:none; border:none; padding:6px 2px; margin:0; }
+
+  /* store report: small month cards */
+  .st-rcards { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:6px; }
+  .st-rcard { display:flex; flex-direction:column; align-items:center; gap:2px; padding:12px 6px; border-radius:16px; border:1.5px solid #B5CBA8; background:linear-gradient(160deg,#fff,#EEF5E6); cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.07); font-family:inherit; }
+  .st-rcard .ic { font-size:20px; }
+  .st-rcard b { font-family:'Fraunces',serif; font-size:15px; color:#17402A; }
+  .st-rcard small { font-size:12px; font-weight:700; color:#6B8664; }
+  .st-rcard:active { transform:scale(.97); }
+  #stDocBody { background:#F4F4EC; }
+
+  .st-rcard { display:flex; align-items:center; gap:12px; width:100%; margin:0 0 8px; padding:12px 14px; background:#fff; border:1.5px solid #CFDDBE; border-radius:14px; cursor:pointer; text-align:left; box-shadow:0 2px 6px rgba(0,0,0,.05); font-family:inherit; }
+  .st-rcard .ic { width:34px; height:34px; border-radius:10px; background:#E4EFDB; display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0; }
+  .st-rcard .mo { flex:1; font-family:'Fraunces',serif; font-weight:800; font-size:17px; color:#17301F; }
+  .st-rcard .go { font-size:24px; color:#6B8664; font-weight:700; }
+  #stDocBody { margin-bottom:0; }
 </style>
 </head>
 <body>
@@ -1281,6 +1304,22 @@
       <div class="lock-error" id="supplierLoginError"></div>
       <button id="supplierLoginBtn">Login</button>
       <button class="link-btn" data-login-back>Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STORE REPORT POPUP ===== -->
+<div class="db-sheet-bg no-print" id="stDocSheet">
+  <div class="db-sheet">
+    <div class="db-sh-head">
+      <span class="db-sh-ic">&#128196;</span>
+      <div style="flex:1;min-width:0;"><div class="db-sh-title display" id="stDocTitle">Report</div><div class="db-sh-sub">Store report</div></div>
+      <button class="db-sh-x" id="stDocX" type="button">&#10005;</button>
+    </div>
+    <div class="db-sh-body" id="stDocBody"></div>
+    <div class="db-sh-foot">
+      <button type="button" class="db-cancel" id="stDocClose">Close</button>
+      <button type="button" class="db-save" id="stDocPrint">&#128424; Print / PDF</button>
     </div>
   </div>
 </div>
@@ -2113,6 +2152,38 @@
             <p class="empty swipe-hint no-print">Swipe right to go back to Store</p>
           </div>
 
+        </div>
+      </div>
+
+      <div class="db-sheet-bg no-print" id="stDocSheet">
+        <div class="db-sheet">
+          <div class="db-sh-head">
+            <span class="db-sh-ic">&#128196;</span>
+            <div style="flex:1;min-width:0;"><div class="db-sh-title display" id="stDocTitle">Store Report</div><div class="db-sh-sub">Month report</div></div>
+            <button class="db-sh-x" id="stDocX" type="button">&#10005;</button>
+          </div>
+          <div class="db-sh-body"><div class="st-doc" id="stDocBody"></div></div>
+          <div class="db-sh-foot">
+            <button type="button" class="db-cancel" id="stDocClose">Close</button>
+            <button type="button" class="db-save" id="stDocPrint">&#128424; Print / PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="db-sheet-bg no-print" id="stDocSheet">
+        <div class="db-sheet" style="height:auto;max-height:94dvh;">
+          <div class="db-sh-head">
+            <span class="db-sh-ic">&#128196;</span>
+            <div style="flex:1;min-width:0;"><div class="db-sh-title display" id="stDocTitle">Store Report</div><div class="db-sh-sub">Closed month</div></div>
+            <button class="db-sh-x" id="stDocX" type="button">&#10005;</button>
+          </div>
+          <div class="db-sh-body" style="padding:12px;">
+            <div class="st-doc" id="stDocBody"></div>
+          </div>
+          <div class="db-sh-foot">
+            <button type="button" class="db-cancel" id="stDocClose">Close</button>
+            <button type="button" class="db-save" id="stDocPrint">&#128424; Print / PDF</button>
+          </div>
         </div>
       </div>
 
@@ -3349,19 +3420,54 @@ function stPrintDoc(r){
   d.close();
   setTimeout(()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){} setTimeout(()=>f.remove(), 4000); }, 350);
 }
+let stDocMonth = "";
+function stOpenDoc(m){
+  const r = stReports.find(x=>x.month===m); if(!r) return;
+  stDocMonth = m;
+  document.getElementById("stDocTitle").textContent = stMonthLabel(m);
+  document.getElementById("stDocBody").innerHTML = stDocHtml(r);
+  document.getElementById("stDocSheet").style.display = "flex";
+}
+function stCloseDoc(){ document.getElementById("stDocSheet").style.display = "none"; }
+document.getElementById("stDocX").addEventListener("click", stCloseDoc);
+document.getElementById("stDocClose").addEventListener("click", stCloseDoc);
+document.getElementById("stDocSheet").addEventListener("click", (e)=>{ if(e.target===document.getElementById("stDocSheet")) stCloseDoc(); });
+document.getElementById("stDocPrint").addEventListener("click", ()=>{ const r = stReports.find(x=>x.month===stDocMonth); if(r) stPrintDoc(r); });
+
+// report page = small month cards; tap one to open its document in a popup
+function stOpenDoc(m){
+  const r = stReports.find(x=>x.month===m); if(!r) return;
+  stRepSel = m;
+  document.getElementById("stDocTitle").textContent = stMonthLabel(m);
+  document.getElementById("stDocBody").innerHTML = '<div class="st-doc" style="box-shadow:none;">' + stDocHtml(r) + '</div>';
+  document.getElementById("stDocSheet").style.display = "flex";
+}
+function stCloseDoc(){ document.getElementById("stDocSheet").style.display = "none"; }
+document.getElementById("stDocX").addEventListener("click", stCloseDoc);
+document.getElementById("stDocClose").addEventListener("click", stCloseDoc);
+document.getElementById("stDocSheet").addEventListener("click", (e)=>{ if(e.target===document.getElementById("stDocSheet")) stCloseDoc(); });
+document.getElementById("stDocPrint").addEventListener("click", ()=>{ const r = stReports.find(x=>x.month===stRepSel); if(r) stPrintDoc(r); });
+let stDocOpenMonth = "";
+function stOpenDoc(month){
+  const r = stReports.find(x=>x.month===month); if(!r) return;
+  stDocOpenMonth = month;
+  document.getElementById("stDocTitle").textContent = stMonthLabel(month);
+  document.getElementById("stDocBody").innerHTML = stDocHtml(r);
+  document.getElementById("stDocSheet").style.display = "flex";
+}
+function stCloseDoc(){ document.getElementById("stDocSheet").style.display = "none"; }
+document.getElementById("stDocX").addEventListener("click", stCloseDoc);
+document.getElementById("stDocClose").addEventListener("click", stCloseDoc);
+document.getElementById("stDocSheet").addEventListener("click", (e)=>{ if(e.target===document.getElementById("stDocSheet")) stCloseDoc(); });
+document.getElementById("stDocPrint").addEventListener("click", ()=>{ const r = stReports.find(x=>x.month===stDocOpenMonth); if(r) stPrintDoc(r); });
 function stRenderReports(){
   const list = document.getElementById("stReportList"), undo = document.getElementById("stUndoWrap");
   if(!stReports.length){
     list.innerHTML = '<p class="empty">No reports yet. Use "Close month" on the Store page.</p>';
     undo.innerHTML = ""; return;
   }
-  if(!stReports.some(r=>r.month===stRepSel)) stRepSel = stReports[0].month;
-  const r = stReports.find(x=>x.month===stRepSel);
-  list.innerHTML = `<div class="st-months no-print">${stReports.map(x=>`<button type="button" class="st-mchip${x.month===stRepSel ? " on" : ""}" data-m="${x.month}">${escapeHtml(new Date(Number(x.month.slice(0,4)), Number(x.month.slice(5))-1, 1).toLocaleString("en-IN", {month:"short", year:"numeric"}))}</button>`).join("")}</div>
-    <div class="st-doc">${stDocHtml(r)}</div>
-    <button class="st-print no-print" id="stPrintDoc" type="button">&#128424; Print / Save PDF</button>`;
-  list.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click", ()=>{ stRepSel = b.dataset.m; stRenderReports(); }));
-  document.getElementById("stPrintDoc").addEventListener("click", ()=>stPrintDoc(r));
+  list.innerHTML = stReports.map(r=>`<button type="button" class="st-rcard" data-m="${r.month}"><span class="ic">&#128196;</span><span class="mo">${escapeHtml(stMonthLabel(r.month))}</span><span class="go">&rsaquo;</span></button>`).join("");
+  list.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click", ()=>stOpenDoc(b.dataset.m)));
   const last = stReports[0];
   undo.innerHTML = `<button class="st-clear no-print" id="stUndoClose" type="button">&#8617; Undo last close (${escapeHtml(stMonthLabel(last.month))})</button>`;
   document.getElementById("stUndoClose").addEventListener("click", ()=>{
