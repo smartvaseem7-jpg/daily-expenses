@@ -1242,6 +1242,11 @@
 
   .db-tg { border:1.5px solid #B5CBA8; background:#F4F9EE; color:#5C7A55; font-weight:800; font-size:13px; padding:8px 14px; border-radius:12px; cursor:pointer; }
   .db-tg.on { background:#2F6B3A; border-color:#2F6B3A; color:#fff; }
+
+  /* dryer day-add: keep the salary box inside the worker card */
+  .db-wr { overflow:hidden; }
+  .db-wr2 { flex-wrap:wrap; }
+  .db-wr2 .db-fx { flex:1 1 120px; min-width:0; width:100%; box-sizing:border-box; }
 </style>
 </head>
 <body>
@@ -1323,6 +1328,32 @@
     <div class="db-sh-foot">
       <button type="button" class="db-cancel" id="stDocClose">Close</button>
       <button type="button" class="db-save" id="stDocPrint">&#128424; Print / PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MACHINE TEAM: add workers + food (same idea as Dryer Day add) ===== -->
+<div class="db-sheet-bg no-print" id="mwSheet">
+  <div class="db-sheet">
+    <div class="db-sh-head">
+      <span class="db-sh-ic">&#128119;</span>
+      <div style="flex:1;min-width:0;"><div class="db-sh-title display">Add workers</div><div class="db-sh-sub" id="mwSub">Select workers &middot; food</div></div>
+      <button class="db-sh-x" id="mwX" type="button">&#10005;</button>
+    </div>
+    <div class="db-sh-body">
+      <div class="db-lbl" style="margin-top:0;">Workers &amp; Food <small>tap to select</small></div>
+      <div id="mwPrices" class="db-prices"></div>
+      <div id="mwRows"></div>
+      <div class="db-addw">
+        <input type="text" id="mwNewName" placeholder="New worker name" autocomplete="off" />
+        <button type="button" id="mwAddName">+ Add</button>
+      </div>
+      <div class="db-sum" id="mwSummary"></div>
+    </div>
+    <div class="db-sh-foot">
+      <div class="db-note" id="mwNote"></div>
+      <button type="button" class="db-cancel" id="mwCancel">Cancel</button>
+      <button type="button" class="db-save" id="mwSave">&#10003; Add</button>
     </div>
   </div>
 </div>
@@ -1884,6 +1915,8 @@
             <div class="sal-head"><span class="ttl">Workers Today</span><span class="cnt" id="mtWorkersTodayChip">0 Workers</span></div>
             <div id="mtWorkersList"></div>
             <div class="wk-add no-print" id="mtWorkerFormRow" style="display:none;">
+              <button class="db-btn-primary" id="mwOpen" type="button" style="width:100%;padding:15px;border:none;border-radius:14px;color:#fff;font-weight:800;font-size:16px;background:linear-gradient(135deg,#1F5A33,#2E7D45);cursor:pointer;">&#10133; Add workers + food</button>
+              <div style="display:none;">
               <div class="loan-add-title">&#10133; Worker add pannu</div>
               <input type="text" placeholder="Worker peyar" id="mtWorkerNameInput" list="machineWorkerNamesList" autocomplete="off" />
               <div class="wk-add-grid">
@@ -1894,6 +1927,7 @@
                 <label>Evening food<input type="number" inputmode="decimal" placeholder="0" id="mtWorkerEveningInput" /></label>
               </div>
               <button class="fadd" id="mtAddWorkerBtn" style="width:100%;">+ Add worker</button>
+              </div>
             </div>
             <p class="empty" id="mtWorkersCount" style="display:none;"></p>
 
@@ -3236,6 +3270,87 @@ document.getElementById("sdFile").addEventListener("change", async (e)=>{
     msg.textContent = "Sound add aachu. Save tap pannunga.";
     sndPlayId(sdChoice, true);
   }catch(err){ msg.textContent = "Intha file-a padikka mudiyala. Vera file (mp3/wav) try pannunga."; }
+});
+
+// ===================== MACHINE TEAM: add workers + food in one sheet =====================
+let mwRows = [];
+const mwEl = (id)=>document.getElementById(id);
+async function mwKnownNames(){
+  try{
+    const snap = await db.collection("machineWorkerNames").get();
+    const seen = {}; snap.forEach(d=>{ const n = String((d.data()||{}).name || "").trim(); if(n && !seen[n.toLowerCase()]) seen[n.toLowerCase()] = n; });
+    return Object.values(seen).sort((a,b)=>a.localeCompare(b));
+  }catch(e){ return []; }
+}
+function mwRenderPrices(){
+  mwEl("mwPrices").innerHTML = ["M","L","E"].map(k=>`<button type="button" class="db-price" data-pk="${k}">${k} &#8377;${dbPrice[k]}</button>`).join("");
+  mwEl("mwPrices").querySelectorAll("[data-pk]").forEach(b=>b.addEventListener("click", ()=>{
+    const k = b.dataset.pk, v = Number(prompt(k + " food price (\u20b9):", dbPrice[k]));
+    if(v>0){ dbPrice[k] = v; try{ localStorage.setItem(DB_PRICE_LS, JSON.stringify(dbPrice)); }catch(e){} mwRenderPrices(); mwRenderRows(); }
+  }));
+}
+function mwRenderRows(){
+  const wrap = mwEl("mwRows");
+  wrap.innerHTML = mwRows.map((r,i)=>{
+    const amt = r.m + r.l + r.e;
+    if(r.added) return `<div class="db-wr off"><span class="db-ck on" style="background:#9AA79A;border-color:#9AA79A;display:inline-flex;align-items:center;justify-content:center;">&#10003;</span><span class="db-wn">${escapeHtml(r.name)}</span><span class="db-wa" style="min-width:0;font-family:inherit;font-size:12.5px;color:#6B8664;">Already added today</span></div>`;
+    const tg = ["M","L","E"].map(k=>`<button type="button" class="db-mt${r[dbMealKey[k]]>0 ? " on" : ""}" data-i="${i}" data-k="${k}">${k}</button>`).join("");
+    return `<div class="db-wr${r.on ? "" : " off"}"><button type="button" class="db-ck${r.on ? " on" : ""}" data-ck="${i}">${r.on ? "&#10003;" : ""}</button><span class="db-wn">${escapeHtml(r.name)}</span>${tg}<span class="db-wa">${r.on && amt>0 ? "&#8377;" + rupee(amt) : "&ndash;"}</span></div>`;
+  }).join("") || '<p class="empty" style="margin:4px 0;">No workers yet. Add a name below.</p>';
+  wrap.querySelectorAll("[data-ck]").forEach(b=>b.addEventListener("click", ()=>{
+    const r = mwRows[+b.dataset.ck]; r.on = !r.on; if(!r.on){ r.m = r.l = r.e = 0; } mwRenderRows();
+  }));
+  wrap.querySelectorAll(".db-mt").forEach(b=>b.addEventListener("click", ()=>{
+    const r = mwRows[+b.dataset.i], key = dbMealKey[b.dataset.k];
+    r.on = true; r[key] = r[key]>0 ? 0 : dbPrice[b.dataset.k]; mwRenderRows();
+  }));
+  const on = mwRows.filter(r=>r.on && !r.added), food = on.reduce((a,r)=>a + r.m + r.l + r.e, 0);
+  mwEl("mwSummary").innerHTML = `<div class="db-s1">${on.length} worker${on.length===1 ? "" : "s"} selected</div><div class="db-s4" style="border-top:none;margin-top:4px;padding-top:0;"><span>Food total</span><b>&#8377;${rupee(food)}</b></div>`;
+}
+async function mwOpen(){
+  mwEl("mwNote").textContent = "";
+  mwEl("mwSub").textContent = fmtNice(mtSelectedDate);
+  mwRenderPrices();
+  const today = new Set(mtWorkers.map(w=>String(w.name||"").trim().toLowerCase()));
+  const names = await mwKnownNames();
+  mtWorkers.forEach(w=>{ const n = String(w.name||"").trim(); if(n && !names.some(x=>x.toLowerCase()===n.toLowerCase())) names.push(n); });
+  mwRows = names.map(n=>({name:n, on:false, m:0, l:0, e:0, added:today.has(n.toLowerCase())}));
+  mwRenderRows();
+  mwEl("mwSheet").style.display = "flex";
+}
+function mwClose(){ mwEl("mwSheet").style.display = "none"; }
+mwEl("mwOpen").addEventListener("click", mwOpen);
+mwEl("mwX").addEventListener("click", mwClose);
+mwEl("mwCancel").addEventListener("click", mwClose);
+mwEl("mwSheet").addEventListener("click", (e)=>{ if(e.target===mwEl("mwSheet")) mwClose(); });
+mwEl("mwAddName").addEventListener("click", ()=>{
+  const inp = mwEl("mwNewName"), name = inp.value.trim();
+  if(!name) return;
+  let r = mwRows.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(!r){ r = {name, on:true, m:0, l:0, e:0, added:false}; mwRows.push(r); }
+  else if(!r.added) r.on = true;
+  inp.value = ""; mwRenderRows();
+});
+mwEl("mwSave").addEventListener("click", async ()=>{
+  const pick = mwRows.filter(r=>r.on && !r.added);
+  const note = mwEl("mwNote");
+  if(!pick.length){ note.textContent = "Select at least one worker."; return; }
+  const btn = mwEl("mwSave"), label = btn.innerHTML;
+  btn.disabled = true; btn.textContent = "Saving..."; note.textContent = "";
+  try{
+    for(const r of pick){
+      let loanOpening = 0;
+      try{ const d = await db.collection("workerLoans").doc(nameKey(r.name)).get(); loanOpening = d.exists ? (Number(d.data().loanBalance)||0) : 0; }catch(e){}
+      mtWorkers.push({id:Date.now().toString(36) + Math.random().toString(36).slice(2,5), name:r.name, timeIn:"", timeOut:"", salary:mtDailyRate, loanOpening, loanTaken:0, loanRepaid:0, loanBalance:loanOpening});
+      db.collection("machineWorkerNames").doc(nameKey(r.name)).set({name:r.name}, {merge:true}).catch(()=>{});
+      if(r.m + r.l + r.e > 0) await addFoodCashEntry(mtSelectedDate, r.name, r.m, r.l, r.e, "Machine Team");
+    }
+    mtPersist();
+    loadMachineWorkerNamesList(); loadWorkerNamesList();
+    if(document.getElementById("salarySection").style.display!=="none") loadSalaryCurrent();
+    mtRender();
+    btn.disabled = false; btn.innerHTML = label; mwClose();
+  }catch(e){ btn.disabled = false; btn.innerHTML = label; note.textContent = "Save failed (" + ((e && e.code) || "error") + ")"; }
 });
 
 // ===================== STORE: dryer weight in, lorry loads out, month close =====================
