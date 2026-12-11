@@ -1239,6 +1239,9 @@
   .st-rcard .mo { flex:1; font-family:'Fraunces',serif; font-weight:800; font-size:17px; color:#17301F; }
   .st-rcard .go { font-size:24px; color:#6B8664; font-weight:700; }
   #stDocBody { margin-bottom:0; }
+
+  .db-tg { border:1.5px solid #B5CBA8; background:#F4F9EE; color:#5C7A55; font-weight:800; font-size:13px; padding:8px 14px; border-radius:12px; cursor:pointer; }
+  .db-tg.on { background:#2F6B3A; border-color:#2F6B3A; color:#fff; }
 </style>
 </head>
 <body>
@@ -7199,15 +7202,18 @@ function dbBuildRows(ds){
   const rows = [];
   const add = (nm)=>{
     let r = rows.find(x=>x.name.trim().toLowerCase()===nm.trim().toLowerCase());
-    if(!r){ r = {name:nm.trim(),on:false,m:0,l:0,e:0,mode:"kg",fx:0}; rows.push(r); }
+    if(!r){ r = {name:nm.trim(),on:false,m:0,l:0,e:0,kgOn:true,fxOn:false,fx:0}; rows.push(r); }
     return r;
   };
   dtKnownWorkerNames.forEach(add);
   if(day){
-    (day.workers||[]).forEach(nm=>{ add(nm).on = true; });
-    (Array.isArray(day.fixed) ? day.fixed : []).forEach(f=>{ const r = add(f.name); r.on = true; r.mode = "fixed"; r.fx = Number(f.amount)||0; });
+    const inKg = new Set((day.workers||[]).map(n=>n.trim().toLowerCase()));
+    rows.forEach(r=>{ r.kgOn = false; });                      // on a saved day only the saved ones are KG workers
+    (day.workers||[]).forEach(nm=>{ const r = add(nm); r.on = true; r.kgOn = true; });
+    (Array.isArray(day.fixed) ? day.fixed : []).forEach(f=>{ const r = add(f.name); r.on = true; r.fxOn = true; r.fx = Number(f.amount)||0; if(!inKg.has(r.name.toLowerCase())) r.kgOn = false; });
   }
   foods.forEach(f=>{ const r = add(f.name); r.on = true; r.m += f.morning; r.l += f.lunch; r.e += f.evening; });
+  if(!day) rows.forEach(r=>{ r.kgOn = true; });
   dbRows = rows;
   dbEl("dbKg").value = (day && Number(day.kg)>0) ? day.kg : "";
   return !!(day || foods.length);
@@ -7244,8 +7250,8 @@ function dbRenderRows(){
     const amt = r.m + r.l + r.e;
     const tg = ["M","L","E"].map(k=>`<button type="button" class="db-mt${r[dbMealKey[k]]>0?" on":""}" data-i="${i}" data-k="${k}">${k}</button>`).join("");
     const right = r.on ? (amt>0 ? "&#8377;"+rupee(amt) : "&ndash;") : `<button type="button" class="db-rm" data-rm="${i}" title="Remove from list">&times;</button>`;
-    const mode = r.on ? `<div class="db-wr2"><div class="db-seg"><button type="button" data-mode="kg" data-i="${i}" class="${r.mode!=="fixed" ? "on" : ""}">KG work</button><button type="button" data-mode="fixed" data-i="${i}" class="${r.mode==="fixed" ? "on" : ""}">Salary</button></div>${r.mode==="fixed" ? `<input type="number" inputmode="decimal" class="db-fx" data-i="${i}" placeholder="Amount &#8377;" value="${r.fx||""}" />` : ""}</div>` : "";
-    return `<div class="db-wr${r.on?"":" off"}"><button type="button" class="db-ck${r.on?" on":""}" data-ck="${i}">${r.on?"&#10003;":""}</button><span class="db-wn">${escapeHtml(r.name)}</span>${tg}<span class="db-wa">${right}</span>${mode}</div>`;
+    const work = r.on ? `<div class="db-wr2"><button type="button" class="db-tg${r.kgOn ? " on" : ""}" data-tg="kg" data-i="${i}">${r.kgOn ? "&#10003; " : ""}KG work</button><button type="button" class="db-tg${r.fxOn ? " on" : ""}" data-tg="fx" data-i="${i}">${r.fxOn ? "&#10003; " : ""}Salary</button>${r.fxOn ? `<input type="number" inputmode="decimal" class="db-fx" data-i="${i}" placeholder="Amount &#8377;" value="${r.fx||""}" />` : ""}</div>` : "";
+    return `<div class="db-wr${r.on?"":" off"}"><button type="button" class="db-ck${r.on?" on":""}" data-ck="${i}">${r.on?"&#10003;":""}</button><span class="db-wn">${escapeHtml(r.name)}</span>${tg}<span class="db-wa">${right}</span>${work}</div>`;
   }).join("");
   wrap.querySelectorAll("[data-ck]").forEach(b=>b.addEventListener("click", ()=>{
     const r = dbRows[+b.dataset.ck]; r.on = !r.on; if(!r.on){ r.m = r.l = r.e = 0; }
@@ -7257,9 +7263,10 @@ function dbRenderRows(){
     r[key] = r[key]>0 ? 0 : dbPrice[b.dataset.k];
     dbRenderRows();
   }));
-  wrap.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click", ()=>{
-    const r = dbRows[+b.dataset.i]; r.mode = b.dataset.mode;
-    if(r.mode==="fixed" && !(r.fx>0)) r.fx = Number(dbFxMem()[r.name.toLowerCase()]) || 0;
+  wrap.querySelectorAll("[data-tg]").forEach(b=>b.addEventListener("click", ()=>{
+    const r = dbRows[+b.dataset.i];
+    if(b.dataset.tg==="kg") r.kgOn = !r.kgOn;
+    else { r.fxOn = !r.fxOn; if(r.fxOn && !(r.fx>0)) r.fx = Number(dbFxMem()[r.name.toLowerCase()]) || 0; }
     dbRenderRows();
   }));
   wrap.querySelectorAll(".db-fx").forEach(inp=>inp.addEventListener("input", ()=>{
@@ -7279,25 +7286,27 @@ function dbRenderRows(){
 function dbUpdateSummary(){
   const kg = Number(dbEl("dbKg").value)||0;
   const on = dbRows.filter(r=>r.on);
-  const kgW = on.filter(r=>r.mode!=="fixed"), fxW = on.filter(r=>r.mode==="fixed");
+  const kgW = on.filter(r=>r.kgOn);
   const n = kgW.length;
   const share = (kg>0 && n>0) ? kg/n : 0;
   const sal = share*RATE_PER_KG;
   let html = "";
   if(kg>0){
     html += `<div class="db-s1">${dtKg(kg)} KG &times; &#8377;${RATE_PER_KG} = &#8377;${rupee(kg*RATE_PER_KG)}</div>`;
-    html += n>0 ? `<div class="db-s2">${n} KG worker${n>1?"s":""} &rarr; each ${dtKg(share)} KG = &#8377;${rupee(sal)}</div>` : `<div class="db-s2">Select a worker for KG work</div>`;
-  } else if(!fxW.length){
+    html += n>0 ? `<div class="db-s2">${n} KG worker${n>1?"s":""} &rarr; each ${dtKg(share)} KG = &#8377;${rupee(sal)}</div>` : `<div class="db-s2">Switch on "KG work" for at least one worker</div>`;
+  } else if(!on.some(r=>r.fxOn)){
     html += `<div class="db-s2">No KG yet &mdash; only food will be saved</div>`;
   }
   let foodTotal = 0, grand = 0;
   on.forEach(r=>{
     const f = r.m + r.l + r.e; foodTotal += f;
-    const base = r.mode==="fixed" ? (Number(r.fx)||0) : sal;
-    const t = base + f; grand += t;
-    const label = r.mode==="fixed" ? ("salary &#8377;" + rupee(base) + (f>0 ? " + &#8377;" + rupee(f) : ""))
-      : (kg>0 ? ("&#8377;" + rupee(sal) + (f>0 ? " + &#8377;" + rupee(f) : "")) : ("food &#8377;" + rupee(f)));
-    html += `<div class="db-s3"><span>${escapeHtml(r.name)} ${label}</span><b>&#8377;${rupee(t)}</b></div>`;
+    const kgPart = (kg>0 && r.kgOn) ? sal : 0, fxPart = r.fxOn ? (Number(r.fx)||0) : 0;
+    const t = kgPart + fxPart + f; grand += t;
+    const parts = [];
+    if(kg>0 && r.kgOn) parts.push("KG &#8377;" + rupee(kgPart));
+    if(r.fxOn) parts.push("Salary &#8377;" + rupee(fxPart));
+    if(f>0) parts.push("food &#8377;" + rupee(f));
+    html += `<div class="db-s3"><span>${escapeHtml(r.name)} ${parts.join(" + ") || "&ndash;"}</span><b>&#8377;${rupee(t)}</b></div>`;
   });
   html += `<div class="db-s4"><span>Food total &#8377;${rupee(foodTotal)}</span><b>&#8377;${rupee(grand)}</b></div>`;
   dbEl("dbSummary").innerHTML = html;
@@ -7365,14 +7374,14 @@ dbEl("dbSave").addEventListener("click", ()=>{
   const ds = dbEl("dbDate").value;
   const kg = Number(dbEl("dbKg").value)||0;
   const on = dbRows.filter(r=>r.on);
-  const kgW = on.filter(r=>r.mode!=="fixed"), fxW = on.filter(r=>r.mode==="fixed");
+  const kgW = on.filter(r=>r.kgOn), fxW = on.filter(r=>r.fxOn);
   const food = on.filter(r=>r.m+r.l+r.e>0);
   const existing = !!(dtCurrentPeriod && dtCurrentPeriod.days[ds]) || dtFoodCashCache.some(e=>e.date===ds);
   if(!ds){ note.textContent = "Date pick pannunga."; return; }
   const noAmt = fxW.find(r=>!(Number(r.fx)>0));
   if(noAmt){ note.textContent = "Enter salary amount for " + noAmt.name + "."; return; }
   if(kg<=0 && food.length===0 && fxW.length===0 && !existing){ note.textContent = "Enter KG, salary or food."; return; }
-  if(kg>0 && kgW.length===0){ note.textContent = "Select a worker for KG work (or clear KG)."; return; }
+  if(kg>0 && kgW.length===0){ note.textContent = "Switch on KG work for a worker (or clear KG)."; return; }
   const mem = dbFxMem(); fxW.forEach(r=>{ mem[r.name.toLowerCase()] = r.fx; });
   try{ localStorage.setItem(DB_FX_LS, JSON.stringify(mem)); }catch(e){}
   const btn = dbEl("dbSave"), label = btn.innerHTML;
@@ -7450,12 +7459,12 @@ function dtRenderPeriodCard(){
       const kgShare = (inDay && kg>0) ? kg/workers.length : null;
       const fx = fixedList.find(f=>f.name.trim().toLowerCase()===key);
       const fxAmt = fx ? (Number(fx.amount)||0) : 0;
-      const sal = kgShare!==null ? kgShare*RATE_PER_KG : (fxAmt>0 ? fxAmt : null);
+      const sal = (kgShare===null && fxAmt<=0) ? null : (kgShare!==null ? kgShare*RATE_PER_KG : 0) + fxAmt;
       const total = (sal||0) + food;
       tKg += kgShare||0; tFood += food; tSal += sal||0; tAll += total;
       const chip = (c,v)=>`<span class="db-chip${v>0?" on":""}">${c}</span>`;
       return `<div class="db-grid db-tr">
-        <span class="db-nm">${escapeHtml(nm)}${fxAmt>0 ? '<small class="db-tag">Salary</small>' : ""}</span>
+        <span class="db-nm">${escapeHtml(nm)}${fxAmt>0 ? '<small class="db-tag">' + (kgShare!==null ? "+&#8377;" + rupee(fxAmt) : "Salary") + '</small>' : ""}</span>
         <span class="db-num">${kgShare===null ? "&ndash;" : dtKg(kgShare)}</span>
         <span class="db-food"><span class="db-chips">${chip("M",m)}${chip("L",l)}${chip("E",e)}</span><span class="db-num db-famt">${food>0 ? rupee(food) : "&ndash;"}</span></span>
         <span class="db-num">${sal===null ? "&ndash;" : rupee(sal)}</span>
@@ -7952,7 +7961,8 @@ function dtPayPeriod(period, note, onDone, opts){
       const amt = Number(f.amount)||0; if(!f.name || amt<=0) return;
       let key = Object.keys(salaryByName).find(x=>nameKey(x)===nameKey(f.name));
       if(!key){ key = String(f.name).trim(); salaryByName[key] = 0; daysByName[key] = 0; }
-      salaryByName[key] += amt; daysByName[key] = (daysByName[key]||0) + 1;
+      salaryByName[key] += amt;
+      if(!(period.days[ds].workers||[]).some(x=>nameKey(x)===nameKey(f.name))) daysByName[key] = (daysByName[key]||0) + 1;
     });
   });
   const extras = period.workerExtras || {};
