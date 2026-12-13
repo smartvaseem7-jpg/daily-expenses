@@ -1247,6 +1247,35 @@
   .db-wr { overflow:hidden; }
   .db-wr2 { flex-wrap:wrap; }
   .db-wr2 .db-fx { flex:1 1 120px; min-width:0; width:100%; box-sizing:border-box; }
+
+  /* notes */
+  .nt-nav { display:flex; align-items:center; gap:10px; margin:8px 2px 10px; }
+  .nt-nav > button:not(.nt-date) { width:48px; height:48px; border-radius:50%; border:1.5px solid #B5CBA8; background:#fff; font-size:20px; font-weight:800; color:#1F5A33; cursor:pointer; flex-shrink:0; }
+  .nt-date { flex:1; border:1.5px solid #B5CBA8; background:#fff; border-radius:16px; padding:8px 10px; cursor:pointer; font-family:'Fraunces',serif; font-weight:800; font-size:20px; color:#17402A; }
+  .nt-date small { display:block; font-family:'Inter',sans-serif; font-size:12px; font-weight:700; color:#6B8664; margin-top:1px; }
+  .nt-bar { display:flex; align-items:center; gap:10px; margin:0 2px 8px; }
+  .nt-bar button { padding:9px 16px; border-radius:12px; border:1.5px solid #2F6B3A; background:#fff; color:#1F5A33; font-weight:800; font-size:14px; cursor:pointer; }
+  .nt-status { flex:1; text-align:center; font-size:12.5px; color:#6B8664; font-weight:700; }
+  .nt-text { width:100%; min-height:55vh; padding:16px; border-radius:16px; border:1.5px solid #CFDDBE; background:#FFFEF7; font-size:17px; line-height:1.7; color:#17301F; font-family:'Inter',sans-serif; resize:vertical; box-sizing:border-box; background-image:repeating-linear-gradient(transparent, transparent 28px, #E9EFD9 29px); background-attachment:local; }
+  @media print { #notesSection .nt-nav, #notesSection .nt-bar { display:none !important; } }
+
+  /* ===== TABLET (768 - 999px) ===== */
+  @media screen and (min-width:768px) and (max-width:999px){
+    .wrap { max-width:860px; }
+    .wrap:has(#machineSection[style*="block"]), .wrap:has(#storeSection[style*="block"]) { max-width:860px; padding:14px 20px 50px; }
+    .wrap:has(#dryerSection[style*="block"]) { max-width:none; padding:14px 20px 50px; }
+    #dtSwipeTrack { display:grid !important; width:100% !important; transform:none !important; transition:none !important; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0; align-items:start; }
+    #dtSwipeTrack > .mt-swipe-page { width:auto !important; min-width:0; padding:0 16px !important; }
+    #dtSwipeTrack > .mt-swipe-page:first-child { padding-left:4px !important; }
+    #dtSwipeTrack > .mt-swipe-page:last-child { padding-right:4px !important; }
+    #dtSwipeTrack > .mt-swipe-page + .mt-swipe-page { border-left:1.5px dashed #CFDDBE; }
+    #dryerSection .swipe-hint, #dbSalaryBtn { display:none !important; }
+    #dtSwipePage2 .section-header .back-btn, #dtSwipePage2 .section-header img { display:none; }
+    .db-sheet-bg { align-items:center; }
+    .db-sheet { max-width:560px !important; height:auto !important; max-height:90vh; border-radius:24px; }
+    .db-sh-body { min-height:0; }
+    .db-fab { right:30px; bottom:24px; }
+  }
 </style>
 </head>
 <body>
@@ -1589,6 +1618,11 @@
           <span class="home-card-title">Worker Logins</span>
           <span class="home-card-desc">Worker PIN set pannu</span>
         </button>
+        <button class="home-card" id="goNotes">
+          <span class="home-card-icon">&#128221;</span>
+          <span class="home-card-title">Notes</span>
+          <span class="home-card-desc">Daily notes &amp; print</span>
+        </button>
         <button class="home-card" id="goDashboard">
           <span class="home-card-icon">&#128202;</span>
           <span class="home-card-title">Dashboard</span>
@@ -1626,6 +1660,7 @@
             <button class="hd-nav-item" data-nav-target="salary"><span class="ico">&#128181;</span>Salary</button>
             <button class="hd-nav-item" data-nav-target="monthreport"><span class="ico">&#128197;</span>Month Report</button>
             <button class="hd-nav-item" data-nav-target="workers"><span class="ico">&#128119;</span>Worker Logins</button>
+            <button class="hd-nav-item" data-nav-target="notes"><span class="ico">&#128221;</span>Notes</button>
             <button class="hd-nav-item" data-nav-target="dashboard"><span class="ico">&#128202;</span>Dashboard</button>
           </nav>
           <div class="hd-sidebar-footer">Quality Products,<br/>Trusted by Nature &#127811;</div>
@@ -1736,6 +1771,12 @@
                 <div class="hd-quick-icon">&#128119;</div>
                 <div class="hd-quick-title">Worker Logins</div>
                 <div class="hd-quick-desc">Worker PIN set pannu, avanga card paakka</div>
+                <button class="hd-quick-arrow">&#8594;</button>
+              </div>
+              <div class="hd-quick-card" data-nav-target="notes">
+                <div class="hd-quick-icon">&#128221;</div>
+                <div class="hd-quick-title">Notes</div>
+                <div class="hd-quick-desc">Daily notes, date-wise &amp; print</div>
                 <button class="hd-quick-arrow">&#8594;</button>
               </div>
               <div class="hd-quick-card" data-nav-target="dashboard">
@@ -2256,6 +2297,26 @@
     </div>
 
     <!-- ===== LOAN ===== -->
+    <div id="notesSection" style="display:none;">
+      <div class="section-header">
+        <button class="back-btn no-print" data-home>&#8592; Home</button>
+        <img src="logo.png" alt="SHAM Coco Production logo" style="width:64px;height:64px;object-fit:contain;" />
+        <h2 class="section-title">NOTES</h2>
+      </div>
+      <div class="nt-nav no-print">
+        <button type="button" id="ntPrev" aria-label="Previous day">&#8592;</button>
+        <button type="button" id="ntDateBtn" class="nt-date"><span id="ntDateText"></span><small id="ntDateSub"></small></button>
+        <button type="button" id="ntNext" aria-label="Next day">&#8594;</button>
+      </div>
+      <input type="date" id="ntPicker" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" />
+      <div class="nt-bar no-print">
+        <button type="button" id="ntToday">Today</button>
+        <span class="nt-status" id="ntStatus"></span>
+        <button type="button" id="ntPrint">&#128424; Print</button>
+      </div>
+      <textarea id="ntText" class="nt-text" placeholder="Write your notes for this day..."></textarea>
+    </div>
+
     <div id="workerAccessSection" style="display:none;">
       <div class="section-header">
         <button class="back-btn no-print" data-home>&#8592; Home</button>
@@ -3272,6 +3333,56 @@ document.getElementById("sdFile").addEventListener("change", async (e)=>{
   }catch(err){ msg.textContent = "Intha file-a padikka mudiyala. Vera file (mp3/wav) try pannunga."; }
 });
 
+// ===================== NOTES: one note per date (today by default, back / next day, print) =====================
+let ntDate = fmtDate(new Date()), ntTimer = null, ntDirty = false;
+const ntEl = (id)=>document.getElementById(id);
+function ntLabels(){
+  const d = new Date(ntDate + "T12:00:00"), today = fmtDate(new Date());
+  ntEl("ntDateText").textContent = d.toLocaleDateString("en-IN", {day:"2-digit", month:"short", year:"numeric"});
+  ntEl("ntDateSub").textContent = d.toLocaleDateString("en-IN", {weekday:"long"}) + (ntDate===today ? " \u00b7 Today" : "");
+  ntEl("ntToday").style.visibility = ntDate===today ? "hidden" : "visible";
+}
+function ntSaveNow(){
+  clearTimeout(ntTimer);
+  if(!ntDirty) return Promise.resolve();
+  const dt = ntDate, text = ntEl("ntText").value;
+  ntDirty = false;
+  ntEl("ntStatus").textContent = "Saving...";
+  const ref = db.collection("notes").doc(dt);
+  const w = text.trim() ? ref.set({date:dt, text, updatedAt:Date.now()}) : ref.delete();
+  return w.then(()=>{ if(ntDate===dt) ntEl("ntStatus").textContent = "Saved \u2713"; })
+          .catch(()=>{ ntDirty = true; ntEl("ntStatus").textContent = "Not saved - check internet"; });
+}
+function ntLoad(dt){
+  ntDate = dt; ntLabels(); ntEl("ntStatus").textContent = ""; ntEl("ntText").value = "";
+  db.collection("notes").doc(dt).get().then(doc=>{
+    if(ntDate!==dt || ntDirty) return;
+    ntEl("ntText").value = doc.exists ? (doc.data().text || "") : "";
+  }).catch(()=>{ ntEl("ntStatus").textContent = "Could not load"; });
+}
+function ntGo(dt){ ntSaveNow().then(()=>ntLoad(dt)); }
+function ntShift(n){ const d = new Date(ntDate + "T12:00:00"); d.setDate(d.getDate() + n); ntGo(fmtDate(d)); }
+ntEl("ntPrev").addEventListener("click", ()=>ntShift(-1));
+ntEl("ntNext").addEventListener("click", ()=>ntShift(1));
+ntEl("ntToday").addEventListener("click", ()=>ntGo(fmtDate(new Date())));
+ntEl("ntDateBtn").addEventListener("click", ()=>{ const p = ntEl("ntPicker"); p.value = ntDate; if(p.showPicker) p.showPicker(); else { p.focus(); p.click(); } });
+ntEl("ntPicker").addEventListener("change", (e)=>{ if(e.target.value) ntGo(e.target.value); });
+ntEl("ntText").addEventListener("input", ()=>{ ntDirty = true; ntEl("ntStatus").textContent = "..."; clearTimeout(ntTimer); ntTimer = setTimeout(ntSaveNow, 800); });
+ntEl("ntPrint").addEventListener("click", ()=>{
+  const f = document.createElement("iframe");
+  f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+  document.body.appendChild(f);
+  const d = f.contentWindow.document, dt = new Date(ntDate + "T12:00:00");
+  d.open();
+  d.write('<!doctype html><html><head><meta charset="utf-8"><title>Notes ' + ntDate + '</title><style>body{margin:24px;font-family:Arial,sans-serif;color:#17301F;} h1{font-size:15px;letter-spacing:.12em;color:#5C7A55;margin:0;} h2{font-size:22px;margin:4px 0 4px;} .d{color:#4A5B4C;font-weight:600;border-bottom:2px solid #1F5A33;padding-bottom:8px;margin-bottom:14px;} pre{white-space:pre-wrap;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;}</style></head><body><h1>SHAM COCO PRODUCTION</h1><h2>Notes</h2><div class="d">' + dt.toLocaleDateString("en-IN", {weekday:"long", day:"2-digit", month:"long", year:"numeric"}) + '</div><pre></pre></body></html>');
+  d.close();
+  d.querySelector("pre").textContent = ntEl("ntText").value;
+  setTimeout(()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){} setTimeout(()=>f.remove(), 4000); }, 300);
+});
+document.getElementById("goNotes").addEventListener("click", ()=>{ showScreen("notesSection"); ntLoad(fmtDate(new Date())); });
+document.querySelectorAll("[data-home]").forEach(b=>b.addEventListener("click", ()=>{ ntSaveNow(); }));
+window.addEventListener("beforeunload", ()=>{ if(ntDirty) ntSaveNow(); });
+
 // ===================== MACHINE TEAM: add workers + food in one sheet =====================
 let mwRows = [];
 const mwEl = (id)=>document.getElementById(id);
@@ -4189,7 +4300,7 @@ document.getElementById("wvRefreshBtn").addEventListener("click", wvLoad);
 })();
 
 // ---------- SCREEN NAVIGATION ----------
-const SCREENS = ["homeScreen","workerAccessSection","expensesSection","machineSection","dryerSection","dryerWeightSection","storeSection","loanSection","salarySection","monthReportSection","dashboardSection"];
+const SCREENS = ["homeScreen","notesSection","workerAccessSection","expensesSection","machineSection","dryerSection","dryerWeightSection","storeSection","loanSection","salarySection","monthReportSection","dashboardSection"];
 function showScreen(id){
   SCREENS.forEach(s=>{
     document.getElementById(s).style.display = (s===id) ? "block" : "none";
@@ -4384,7 +4495,8 @@ const HD_NAV_TARGET_TO_BTN = {
   salary: "goSalary",
   monthreport: "goMonthReport",
   dashboard: "goDashboard",
-  workers: "goWorkers"
+  workers: "goWorkers",
+  notes: "goNotes"
 };
 document.querySelectorAll(".hd-nav-item[data-nav-target], .hd-quick-card[data-nav-target]").forEach(el=>{
   el.addEventListener("click", ()=>{
