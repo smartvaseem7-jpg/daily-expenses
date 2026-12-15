@@ -1276,6 +1276,29 @@
     .db-sh-body { min-height:0; }
     .db-fab { right:30px; bottom:24px; }
   }
+
+  /* month report */
+  .loan-deduct { display:block; width:100%; margin:4px 0 8px; padding:11px; border-radius:12px; border:1.5px solid #2F6B3A; background:#fff; color:#1F5A33; font-weight:800; font-size:14px; cursor:pointer; }
+  .mr-head { display:flex; align-items:center; justify-content:space-between; margin:6px 2px 12px; }
+  .mr-month { font-family:'Fraunces',serif; font-weight:900; font-size:24px; color:#17402A; }
+  .mr-live { font-size:12px; font-weight:800; color:#1F7A3A; background:#E4EFDB; border-radius:999px; padding:5px 12px; animation:mrPulse 1.8s infinite; }
+  @keyframes mrPulse { 50% { opacity:.55; } }
+  .mr-card { background:#fff; border:1.5px solid #CFDDBE; border-radius:18px; padding:14px; margin:0 2px 12px; box-shadow:0 3px 10px rgba(0,0,0,.06); }
+  .mr-ct { display:flex; align-items:center; gap:10px; font-family:'Fraunces',serif; font-weight:800; font-size:18px; color:#17301F; margin-bottom:10px; }
+  .mr-ct .ic { width:34px; height:34px; border-radius:10px; background:#E4EFDB; display:flex; align-items:center; justify-content:center; font-size:17px; }
+  .mr-grid { display:flex; gap:10px; }
+  .mr-grid > div { flex:1; background:#F4F9EE; border-radius:12px; padding:9px 11px; }
+  .mr-card small { display:block; font-size:10.5px; font-weight:800; letter-spacing:.06em; color:#5C7A55; }
+  .mr-grid b { font-family:'IBM Plex Mono',monospace; font-size:17px; color:#17301F; }
+  .mr-big { margin-top:10px; background:linear-gradient(135deg,#10331F,#2E7D45); border-radius:14px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; }
+  .mr-big small { color:#CFE5C4; }
+  .mr-big b { font-family:'IBM Plex Mono',monospace; font-size:24px; color:#C8FF5A; }
+  @media screen and (min-width:768px){
+    #mrSwipeTrack { display:grid !important; width:100% !important; transform:none !important; transition:none !important; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0; align-items:start; }
+    #mrSwipeTrack > .mt-swipe-page { width:auto !important; min-width:0; padding:0 16px !important; }
+    #mrSwipeTrack > .mt-swipe-page + .mt-swipe-page { border-left:1.5px dashed #CFDDBE; }
+    #monthReportSection .swipe-hint, #mrToLive { display:none !important; }
+  }
 </style>
 </head>
 <body>
@@ -2412,35 +2435,33 @@
         <img src="logo.png" alt="SHAM Coco Production logo" style="width:64px;height:64px;object-fit:contain;" />
         <h2 class="section-title">MONTH REPORT</h2>
       </div>
-
-      <p class="empty" id="mrEmptyNote">Loading month report...</p>
-
-      <div id="mrContent" style="display:none;">
-        <div class="datenav">
-          <button id="mrPrevMonth" class="no-print">&#8592;</button>
-          <span class="mono" id="mrMonthLabel" style="font-size:14px;color:#6B5B45;font-weight:700;"></span>
-          <button id="mrNextMonth" class="no-print">&#8594;</button>
-        </div>
-
-        <div class="mt-card">
-          <div class="dt-week-hero">
-            <div class="dt-week-total-label">Total Salary</div>
-            <div class="dt-week-total" id="mrTotalSalary"></div>
+      <div class="mt-swipe-viewport" id="mrSwipeViewport">
+        <div class="mt-swipe-track" id="mrSwipeTrack">
+          <div class="mt-swipe-page" id="mrPageLive">
+            <div class="mr-head"><span class="mr-month" id="mrLiveMonth"></span><span class="mr-live">&#9679; Live</span></div>
+            <div id="mrLiveCards"></div>
+            <p class="empty swipe-hint no-print">Swipe left: past months</p>
           </div>
-          <div class="section-divider"></div>
-          <div class="dt-section-label">Total Food Cash <span class="amt" id="mrTotalFood"></span></div>
-          <div class="section-divider"></div>
-          <div class="dt-section-label">Total Dried KG (Dryer Team) <span class="amt" id="mrTotalKg"></span></div>
+          <div class="mt-swipe-page" id="mrPageDocs">
+            <div class="st-p2-top no-print"><button class="back-btn" id="mrToLive" type="button">&#8592; This month</button></div>
+            <h2 class="db-title" style="margin-top:6px;">Past months</h2>
+            <div id="mrDocList"></div>
+            <p class="empty swipe-hint no-print">Swipe right: this month</p>
+          </div>
         </div>
-
-        <div class="mt-card">
-          <div class="mt-card-head"><span class="sec-name display">Salary by Worker</span></div>
-          <div id="mrSalaryByWorker"></div>
-        </div>
-
-        <div class="mt-card">
-          <div class="mt-card-head"><span class="sec-name display">Food Cash by Worker</span></div>
-          <div id="mrFoodByWorker"></div>
+      </div>
+      <div class="db-sheet-bg no-print" id="mrDocSheet">
+        <div class="db-sheet" style="height:auto;max-height:94dvh;">
+          <div class="db-sh-head">
+            <span class="db-sh-ic">&#128196;</span>
+            <div style="flex:1;min-width:0;"><div class="db-sh-title display" id="mrDocTitle">Report</div><div class="db-sh-sub">Monthly report</div></div>
+            <button class="db-sh-x" id="mrDocX" type="button">&#10005;</button>
+          </div>
+          <div class="db-sh-body" style="padding:12px;"><div class="st-doc" id="mrDocBody"></div></div>
+          <div class="db-sh-foot">
+            <button type="button" class="db-cancel" id="mrDocClose">Close</button>
+            <button type="button" class="db-save" id="mrDocPrint">&#128424; Print / PDF</button>
+          </div>
         </div>
       </div>
     </div>
@@ -4302,6 +4323,7 @@ document.getElementById("wvRefreshBtn").addEventListener("click", wvLoad);
 // ---------- SCREEN NAVIGATION ----------
 const SCREENS = ["homeScreen","notesSection","workerAccessSection","expensesSection","machineSection","dryerSection","dryerWeightSection","storeSection","loanSection","salarySection","monthReportSection","dashboardSection"];
 function showScreen(id){
+  if(id!=="monthReportSection" && typeof mrLiveStop==="function") mrLiveStop();
   SCREENS.forEach(s=>{
     document.getElementById(s).style.display = (s===id) ? "block" : "none";
   });
@@ -8633,8 +8655,23 @@ function loadLoanPage(){
           <span class="loan-person-name">${escapeHtml(info.name.toUpperCase())}</span>
           <span class="loan-person-bal" style="color:${info.loanBalance>0?'#B33A3A':'#2F6B3A'};">Balance ${rupee(info.loanBalance)}</span>
         </div>
+        ${info.loanBalance>0 ? `<button class="loan-deduct no-print" data-dkey="${escapeHtml(key)}">&minus; Deduct loan</button>` : ""}
         ${txHtml}`;
       container.appendChild(card);
+    });
+    container.querySelectorAll(".loan-deduct").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const key = btn.dataset.dkey, info = balances[key]; if(!info) return;
+        const ans = prompt("Deduct from " + info.name + "'s loan (balance \u20b9" + rupee(info.loanBalance) + "):", String(info.loanBalance));
+        if(ans===null) return;
+        const amt = Number(ans);
+        if(!(amt>0)){ alert("Enter an amount."); return; }
+        if(amt>info.loanBalance && !confirm("Amount is more than the balance. Deduct only " + rupee(info.loanBalance) + "?")) return;
+        const use = Math.min(amt, info.loanBalance);
+        btn.disabled = true; btn.textContent = "Saving...";
+        loanRecordEntry({name:info.name, type:"repaid", amount:use, date:fmtDate(new Date()), note:"Deducted", source:"manual", clamp:true})
+          .then(()=>loadLoanPage()).catch((e)=>{ btn.disabled = false; btn.innerHTML = "&minus; Deduct loan"; alert("Failed: " + ((e && e.message) || "check internet")); });
+      });
     });
     container.querySelectorAll(".loan-del").forEach(btn=>{
       btn.addEventListener("click", ()=>{
@@ -9386,107 +9423,141 @@ function loadSalaryCurrent(){
   });
 }
 
-// ----- Month Report (its own page: total salary, total food cash, total kg, per-worker breakdown) -----
-let mrMonthYM = monthKey(fmtDate(new Date())); // "YYYY-MM" of the currently viewed month
-let mrLoadedOnce = false;
-let mrSalaryDaysCache = {}; // name -> [{sortDate, amount}]
-let mrFoodEntriesCache = {}; // name -> [{docId, morning, lunch, evening}]
-let mrKgRecordsCache = []; // [{date, kg}] one entry per dryer record's first day
-
+// ----- Month Report: this month is LIVE; finished months are documents on the right page -----
+let mrUnsubs = [], mrLive = {mt:[], exp:[], dp:[], ins:[], loads:[]}, mrHist = null, mrDocMonth = "";
+const mrCur = ()=>monthKey(fmtDate(new Date()));
+function mrLiveStop(){ mrUnsubs.forEach(u=>{ try{ u(); }catch(e){} }); mrUnsubs = []; }
+function mrToArr(snap){ const out = []; snap.forEach(d=>out.push(Object.assign({__id:d.id}, d.data() || {}))); return out; }
+function mrListen(query, key){
+  const apply = (snap)=>{ mrLive[key] = mrToArr(snap); mrRenderLive(); if(document.getElementById("mrDocList") && mrHist) mrRenderDocList(); };
+  try{ mrUnsubs.push(query.onSnapshot(apply, ()=>{ query.get().then(apply).catch(()=>{}); })); }
+  catch(e){ query.get().then(apply).catch(()=>{}); }
+}
 function loadMonthReport(){
-  document.getElementById("mrEmptyNote").style.display = "block";
-  document.getElementById("mrEmptyNote").textContent = "Loading month report...";
-  document.getElementById("mrContent").style.display = "none";
-  Promise.allSettled([
-    db.collection("machineTeam").get(),
-    db.collection("dryerTeam").get(),
-    db.collection("dryerBatches").get(),
-    db.collection("foodCash").get()
-  ]).then((results)=>{
-    const mtResult = results[0].status==="fulfilled" ? results[0].value : {forEach:()=>{}};
-    const dtResult = results[1].status==="fulfilled" ? results[1].value : {forEach:()=>{}};
-    const dbResult = results[2].status==="fulfilled" ? results[2].value : {forEach:()=>{}};
-    const fcResult = results[3].status==="fulfilled" ? results[3].value : {forEach:()=>{}};
-
-    const mAgg = computeSalaryAccumulation(mtResult, "salary");
-    const dAgg = computeSalaryAccumulation(dtResult, "salaryBalance");
-    const dBatchAgg = computeSalaryAccumulation(dbResult, "salaryBalance");
-    const dMergedMap = mergeSalaryMaps(dAgg.map, dBatchAgg.map);
-    const fAgg = computeFoodCashAccumulation(fcResult);
-
-    mrSalaryDaysCache = {};
-    [mAgg.map, dMergedMap].forEach(m=>{
-      Object.keys(m).forEach(nm=>{
-        if(!mrSalaryDaysCache[nm]) mrSalaryDaysCache[nm] = [];
-        mrSalaryDaysCache[nm] = mrSalaryDaysCache[nm].concat(m[nm].days);
-      });
-    });
-
-    mrFoodEntriesCache = {};
-    Object.keys(fAgg.map).forEach(nm=>{ mrFoodEntriesCache[nm] = fAgg.map[nm].entries; });
-
-    mrKgRecordsCache = [];
-    dbResult.forEach(doc=>{
-      const d = doc.data();
-      if(Array.isArray(d.days) && d.days[0]){
-        mrKgRecordsCache.push({date:d.days[0], kg:Number(d.kg)||0});
-      }
-    });
-
-    document.getElementById("mrEmptyNote").style.display = "none";
-    document.getElementById("mrContent").style.display = "block";
-    mrRenderMonth();
-  }).catch(()=>{
-    document.getElementById("mrEmptyNote").textContent = "Couldn't load. Check internet and try again.";
-  });
+  mrLiveStop();
+  const mk = mrCur();
+  mrListen(db.collection("machineTeam").where("month","==",mk), "mt");
+  mrListen(db.collection("expenses").where("month","==",mk), "exp");
+  mrListen(db.collection("dryerPeriods"), "dp");
+  mrListen(db.collection("storeStock"), "ins");
+  mrListen(db.collection("storeLoads"), "loads");
+  mrHist = null;
+  mrRenderLive();
+  if(window.mrGoPage) window.mrGoPage(0);
 }
-
-function mrRenderMonth(){
-  const monthLabel = new Date(mrMonthYM+"-01T00:00:00").toLocaleDateString("en-IN",{month:"long", year:"numeric"});
-  document.getElementById("mrMonthLabel").textContent = monthLabel;
-
-  const salaryByName = {};
-  Object.keys(mrSalaryDaysCache).forEach(nm=>{
-    mrSalaryDaysCache[nm].forEach(dinfo=>{
-      if(monthKey(dinfo.sortDate)===mrMonthYM) salaryByName[nm] = (salaryByName[nm]||0) + dinfo.amount;
+function mrCalc(M, src){
+  const S = M + "-01", E = stLastDay(M), inM = (d)=>d>=S && d<=E, sumArr = (a,f)=>(Array.isArray(a) ? a : []).reduce((x,y)=>x + (Number(f(y))||0), 0);
+  let salaryMt = 0, mattaIn = 0, mattaCut = 0, kgSal = 0, fixed = 0, spent = 0;
+  src.mt.forEach(doc=>{
+    const ds = doc.date || doc.__id; if(!inM(ds)) return;
+    (Array.isArray(doc.workers) ? doc.workers : []).forEach(w=>{ const v = Number(w && w.salary)||0; if(v>0 && w.name && String(w.name).trim()) salaryMt += v; });
+    SECTION_KEYS.forEach(k=>{
+      const sec = (doc.sections && doc.sections[k]) || {};
+      mattaIn += sumArr(sec.entries, e=>e && e.amount);
+      mattaCut += (Array.isArray(sec.cutEntries) && sec.cutEntries.length) ? sumArr(sec.cutEntries, c=>c && c.amount) : (Number(sec.cut)||0);
     });
   });
-  const salaryTotal = Object.values(salaryByName).reduce((s,v)=>s+v,0);
-  document.getElementById("mrTotalSalary").textContent = `\u20b9${rupee(salaryTotal)}`;
-  const salaryNames = Object.keys(salaryByName).sort();
-  document.getElementById("mrSalaryByWorker").innerHTML = salaryNames.length
-    ? salaryNames.map(nm=>`<div class="dt-worker-row"><span>${escapeHtml(nm.toUpperCase())}</span><span class="amt">\u20b9${rupee(salaryByName[nm])}</span></div>`).join("")
-    : '<p class="empty" style="margin:4px 0;">No salary this month.</p>';
-
-  const foodByName = {};
-  Object.keys(mrFoodEntriesCache).forEach(nm=>{
-    mrFoodEntriesCache[nm].forEach(en=>{
-      if(monthKey(en.docId)===mrMonthYM) foodByName[nm] = (foodByName[nm]||0) + en.morning + en.lunch + en.evening;
+  src.dp.forEach(p=>{
+    Object.keys(p.days || {}).forEach(ds=>{
+      if(!inM(ds)) return;
+      const d = p.days[ds] || {};
+      kgSal += (Number(d.kg)||0) * RATE_PER_KG;
+      fixed += sumArr(d.fixed, f=>f && f.amount);
     });
   });
-  const foodTotal = Object.values(foodByName).reduce((s,v)=>s+v,0);
-  document.getElementById("mrTotalFood").textContent = `\u20b9${rupee(foodTotal)}`;
-  const foodNames = Object.keys(foodByName).sort();
-  document.getElementById("mrFoodByWorker").innerHTML = foodNames.length
-    ? foodNames.map(nm=>`<div class="dt-worker-row"><span>${escapeHtml(nm.toUpperCase())}</span><span class="amt">\u20b9${rupee(foodByName[nm])}</span></div>`).join("")
-    : '<p class="empty" style="margin:4px 0;">No food cash this month.</p>';
-
-  const kgTotal = mrKgRecordsCache.filter(r=>monthKey(r.date)===mrMonthYM).reduce((s,r)=>s+r.kg,0);
-  document.getElementById("mrTotalKg").textContent = `${kgTotal} kg`;
+  src.exp.forEach(doc=>{ const ds = doc.date || doc.__id; if(inM(ds)) spent += sumArr(doc.items, i=>i && i.price); });
+  const dOf = (r)=>r.date || r.__id;
+  const sIn = (r)=>Number(r.kg)||0;
+  const stockIn = src.ins.filter(r=>inM(dOf(r))).reduce((a,r)=>a + sIn(r), 0);
+  const lorryOut = src.loads.filter(r=>inM(dOf(r))).reduce((a,r)=>a + (Number(r.kg)||0), 0);
+  const upTo = (lim, arr, f)=>arr.reduce((a,r)=>a + (lim(dOf(r)) ? f(r) : 0), 0);
+  const opening = upTo(d=>d<S, src.ins, sIn) - upTo(d=>d<S, src.loads, r=>Number(r.kg)||0);
+  const closing = upTo(d=>d<=E, src.ins, sIn) - upTo(d=>d<=E, src.loads, r=>Number(r.kg)||0);
+  return {month:M, salaryMt, mattaIn, mattaCut, kgSal, fixed, salaryDt:kgSal + fixed, spent, stockIn, lorryOut, opening, closing};
 }
-
-document.getElementById("mrPrevMonth").addEventListener("click", ()=>{
-  const d = new Date(mrMonthYM+"-15T00:00:00");
-  d.setMonth(d.getMonth()-1);
-  mrMonthYM = monthKey(fmtDate(d));
-  mrRenderMonth();
-});
-document.getElementById("mrNextMonth").addEventListener("click", ()=>{
-  const d = new Date(mrMonthYM+"-15T00:00:00");
-  d.setMonth(d.getMonth()+1);
-  mrMonthYM = monthKey(fmtDate(d));
-  mrRenderMonth();
-});
+function mrRenderLive(){
+  const M = mrCur(), c = mrCalc(M, mrLive), R = (n)=>"\u20b9" + rupee(n), K = stKgFmt;
+  document.getElementById("mrLiveMonth").textContent = stMonthLabel(M);
+  const card = (ic, title, cells, big)=>`<div class="mr-card"><div class="mr-ct"><span class="ic">${ic}</span>${title}</div><div class="mr-grid">${cells.map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join("")}</div>${big ? `<div class="mr-big"><small>${big[0]}</small><b>${big[1]}</b></div>` : ""}</div>`;
+  document.getElementById("mrLiveCards").innerHTML =
+    card("&#127974;", "Store", [["STOCK IN", K(c.stockIn) + " kg"], ["LORRY OUT", K(c.lorryOut) + " kg"]], ["BALANCE", K(c.closing) + " kg"]) +
+    card("&#9881;&#65039;", "Machine Team", [["MATTA RECEIVED", K(c.mattaIn)], ["MATTA CUT", K(c.mattaCut)]], ["SALARY", R(c.salaryMt)]) +
+    card("&#127788;&#65039;", "Dryer Team", [["KG SALARY", R(c.kgSal)], ["NORMAL SALARY", R(c.fixed)]], ["SALARY", R(c.salaryDt)]) +
+    card("&#129534;", "Daily Expenses", [], ["TOTAL SPENT", R(c.spent)]);
+}
+function mrDocHtml(c){
+  const R = (n)=>"\u20b9" + rupee(n), K = (n)=>stKgFmt(n) + " kg", row = (a,b,cls)=>`<tr${cls ? ' class="' + cls + '"' : ""}><td>${a}</td><td class="r">${b}</td></tr>`;
+  return `<div class="doc-head"><div class="doc-brand">SHAM COCO PRODUCTION</div><div class="doc-title">Monthly Report</div><div class="doc-sub">${escapeHtml(stMonthLabel(c.month))}</div></div>
+    <div class="doc-h">Store</div><table class="doc-t doc-sum"><tbody>${row("Opening balance", K(c.opening))}${row("Stock in", "+ " + K(c.stockIn))}${row("Lorry out", "&minus; " + K(c.lorryOut))}${row("Closing balance", K(c.closing), "fin")}</tbody></table>
+    <div class="doc-h">Machine Team</div><table class="doc-t doc-sum"><tbody>${row("Matta received", stKgFmt(c.mattaIn))}${row("Matta cut", stKgFmt(c.mattaCut))}${row("Salary", R(c.salaryMt), "fin")}</tbody></table>
+    <div class="doc-h">Dryer Team</div><table class="doc-t doc-sum"><tbody>${row("KG salary", R(c.kgSal))}${row("Normal salary", R(c.fixed))}${row("Salary", R(c.salaryDt), "fin")}</tbody></table>
+    <div class="doc-h">Daily Expenses</div><table class="doc-t doc-sum"><tbody>${row("Total spent", R(c.spent), "fin")}</tbody></table>
+    <div class="doc-h">Salary total</div><table class="doc-t doc-sum"><tbody>${row("Machine + Dryer", R(c.salaryMt + c.salaryDt), "fin")}</tbody></table>`;
+}
+function mrLoadHist(){
+  if(mrHist) return Promise.resolve();
+  return Promise.all([db.collection("machineTeam").get(), db.collection("expenses").get()]).then(([a,b])=>{ mrHist = {mt:mrToArr(a), exp:mrToArr(b)}; });
+}
+function mrPastMonths(){
+  const cur = mrCur(), set = new Set();
+  const add = (d)=>{ if(d && /^\d{4}-\d{2}/.test(d)){ const m = d.slice(0,7); if(m<cur) set.add(m); } };
+  (mrHist ? mrHist.mt : []).forEach(x=>add(x.date || x.__id));
+  (mrHist ? mrHist.exp : []).forEach(x=>add(x.date || x.__id));
+  mrLive.dp.forEach(p=>Object.keys(p.days||{}).forEach(add));
+  mrLive.ins.forEach(x=>add(x.date || x.__id)); mrLive.loads.forEach(x=>add(x.date || x.__id));
+  return Array.from(set).sort().reverse();
+}
+function mrRenderDocList(){
+  const list = document.getElementById("mrDocList"), months = mrPastMonths();
+  list.innerHTML = months.length ? months.map(m=>`<button type="button" class="st-rcard" data-m="${m}"><span class="ic">&#128196;</span><span class="mo">${escapeHtml(stMonthLabel(m))}</span><span class="go">&rsaquo;</span></button>`).join("") : '<p class="empty">No past months yet.</p>';
+  list.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click", ()=>mrOpenDoc(b.dataset.m)));
+}
+function mrOpenDoc(M){
+  mrDocMonth = M;
+  const c = mrCalc(M, {mt:mrHist ? mrHist.mt : [], exp:mrHist ? mrHist.exp : [], dp:mrLive.dp, ins:mrLive.ins, loads:mrLive.loads});
+  document.getElementById("mrDocTitle").textContent = stMonthLabel(M);
+  document.getElementById("mrDocBody").innerHTML = mrDocHtml(c);
+  document.getElementById("mrDocSheet").style.display = "flex";
+}
+function mrPrintDoc(){
+  if(!mrDocMonth) return;
+  const f = document.createElement("iframe");
+  f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+  document.body.appendChild(f);
+  const d = f.contentWindow.document;
+  d.open();
+  d.write('<!doctype html><html><head><meta charset="utf-8"><title>Monthly Report ' + mrDocMonth + '</title><style>body{margin:18px;font-family:Arial,sans-serif;} ' + STDOC_CSS + '</style></head><body><div class="st-doc" style="box-shadow:none;border:none;">' + document.getElementById("mrDocBody").innerHTML + '</div></body></html>');
+  d.close();
+  setTimeout(()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){} setTimeout(()=>f.remove(), 4000); }, 350);
+}
+document.getElementById("mrDocX").addEventListener("click", ()=>{ document.getElementById("mrDocSheet").style.display = "none"; });
+document.getElementById("mrDocClose").addEventListener("click", ()=>{ document.getElementById("mrDocSheet").style.display = "none"; });
+document.getElementById("mrDocSheet").addEventListener("click", (e)=>{ if(e.target===document.getElementById("mrDocSheet")) document.getElementById("mrDocSheet").style.display = "none"; });
+document.getElementById("mrDocPrint").addEventListener("click", mrPrintDoc);
+(function(){
+  const viewport = document.getElementById("mrSwipeViewport"), track = document.getElementById("mrSwipeTrack");
+  let page = 0, startX = null, startY = null, dX = 0, drag = false, axis = null;
+  function setPage(p){
+    page = p; track.style.transform = `translateX(${p===0 ? "0%" : "-50%"})`;
+    if(p===1) mrLoadHist().then(mrRenderDocList).catch(()=>{ document.getElementById("mrDocList").innerHTML = '<p class="empty">Could not load. Check internet.</p>'; });
+  }
+  window.mrGoPage = (p)=>{ setPage(p); window.scrollTo(0,0); };
+  viewport.addEventListener("touchstart", (e)=>{ if(e.touches.length!==1) return; startX = e.touches[0].clientX; startY = e.touches[0].clientY; dX = 0; drag = true; axis = null; track.classList.add("dragging"); }, {passive:true});
+  viewport.addEventListener("touchmove", (e)=>{
+    if(!drag || startX===null) return;
+    const dx = e.touches[0].clientX - startX, dy = e.touches[0].clientY - startY;
+    if(axis===null) axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    if(axis!=="x") return;
+    if((page===0 && dx<0) || (page===1 && dx>0)){ dX = dx; track.style.transform = `translateX(${(page===0 ? 0 : -50) + (dx / viewport.offsetWidth) * 50}%)`; e.preventDefault(); }
+  }, {passive:false});
+  viewport.addEventListener("touchend", ()=>{
+    if(!drag) return; drag = false; track.classList.remove("dragging");
+    const th = viewport.offsetWidth * 0.18;
+    if(axis==="x"){ if(page===0 && dX < -th) setPage(1); else if(page===1 && dX > th) setPage(0); else setPage(page); }
+    startX = startY = null; dX = 0; axis = null;
+  });
+  document.getElementById("mrToLive").addEventListener("click", ()=>setPage(0));
+})();
 
 function paySalaryTeam(collectionName, agg, salaryField){
   const docIds = Object.keys(agg.dayDocs);
