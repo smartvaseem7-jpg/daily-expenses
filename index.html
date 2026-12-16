@@ -1299,6 +1299,33 @@
     #mrSwipeTrack > .mt-swipe-page + .mt-swipe-page { border-left:1.5px dashed #CFDDBE; }
     #monthReportSection .swipe-hint, #mrToLive { display:none !important; }
   }
+
+  /* machine worker food edit + location QR / view */
+  .wk-food { display:flex; align-items:center; gap:8px; margin-top:8px; padding-top:8px; border-top:1px dashed #C3D7B7; }
+  .wf-l { font-weight:800; font-size:13px; color:#3E5C3A; margin-right:2px; }
+  .wf-chip { width:42px; height:38px; border-radius:12px; border:1.5px solid #C9D9C0; background:#EEF3EA; color:#8DA386; font-weight:800; cursor:pointer; padding:0; }
+  .wf-chip.on { background:#FFE2B8; border-color:#E8A94C; color:#8A4B0B; }
+  .wf-t { font-family:'IBM Plex Mono',monospace; color:#1F3D24; margin-left:auto; }
+  .wf-s { font-size:11px; color:#6B8664; min-width:54px; text-align:right; }
+  .qr-card { display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid #D5E4CB; border-radius:16px; padding:10px; margin-bottom:10px; }
+  .qr-card img { width:110px; height:110px; flex-shrink:0; border-radius:8px; background:#fff; }
+  .qr-t b { display:block; font-family:'Fraunces',serif; font-size:22px; color:#17402A; }
+  .qr-t small { display:block; font-size:10.5px; color:#6B8664; word-break:break-all; margin-top:4px; }
+  #locViewScreen { display:none; position:fixed; inset:0; z-index:95; background:#FCF5E8; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  #locViewScreen .sup-header { display:flex; align-items:center; gap:10px; padding:14px 14px; background:linear-gradient(135deg,#10331F,#2E7D45); color:#fff; border-bottom:3px solid #E7C95A; }
+  #locViewScreen .sup-header h2 { margin:0; font-size:20px; flex:1; font-family:'Fraunces',serif; }
+  .loc-hero { display:flex; gap:14px; align-items:stretch; background:linear-gradient(135deg,#10331F,#2E7D45); border-radius:20px; padding:14px; margin:6px 0 12px; color:#fff; }
+  .loc-letter { width:84px; flex-shrink:0; border-radius:16px; background:rgba(255,255,255,.14); border:3px solid #E7C95A; display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-weight:900; font-size:52px; color:#FFE7A0; }
+  .loc-stats { flex:1; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .loc-stats > div { background:rgba(255,255,255,.12); border-radius:12px; padding:8px 10px; }
+  .loc-stats .big { grid-column:1 / -1; text-align:center; }
+  .loc-stats small { display:block; font-size:10px; font-weight:800; letter-spacing:.06em; color:#CFE5C4; }
+  .loc-stats b { font-family:'IBM Plex Mono',monospace; font-size:20px; color:#fff; }
+  .loc-stats .big b { font-size:30px; color:#C8FF5A; }
+  .loc-row { display:flex; align-items:center; justify-content:space-between; gap:10px; background:#fff; border:1.5px solid #D5E4CB; border-radius:14px; padding:12px 14px; margin-bottom:8px; }
+  .loc-row b { font-size:16px; color:#17301F; }
+  .loc-row small { display:block; font-size:12px; color:#6B8664; margin-top:2px; }
+  .loc-row .amt { font-family:'IBM Plex Mono',monospace; font-weight:800; font-size:22px; color:#1F5A33; }
 </style>
 </head>
 <body>
@@ -1381,6 +1408,39 @@
       <button type="button" class="db-cancel" id="stDocClose">Close</button>
       <button type="button" class="db-save" id="stDocPrint">&#128424; Print / PDF</button>
     </div>
+  </div>
+</div>
+
+<!-- ===== LOCATION QR CODES ===== -->
+<div class="db-sheet-bg no-print" id="qrSheet">
+  <div class="db-sheet">
+    <div class="db-sh-head">
+      <span class="db-sh-ic">&#128241;</span>
+      <div style="flex:1;min-width:0;"><div class="db-sh-title display">Location QR codes</div><div class="db-sh-sub">Scan &rarr; see that location's matta</div></div>
+      <button class="db-sh-x" id="qrX" type="button">&#10005;</button>
+    </div>
+    <div class="db-sh-body"><div id="qrList"></div><div class="db-hint">Needs internet to draw the codes. Print and stick one at each location.</div></div>
+    <div class="db-sh-foot">
+      <button type="button" class="db-cancel" id="qrClose">Close</button>
+      <button type="button" class="db-save" id="qrPrint">&#128424; Print all</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOCATION VIEW (opened by scanning a QR code; read only) ===== -->
+<div id="locViewScreen">
+  <div class="sup-header">
+    <h2 id="locTitle">Location</h2>
+    <span class="sup-user" id="locDateTop"></span>
+  </div>
+  <div style="padding:14px 12px 40px;max-width:560px;margin:0 auto;">
+    <div class="nt-nav">
+      <button type="button" id="locPrev" aria-label="Previous day">&#8592;</button>
+      <button type="button" id="locDateBtn" class="nt-date"><span id="locDateText"></span><small id="locDateSub"></small></button>
+      <button type="button" id="locNext" aria-label="Next day">&#8594;</button>
+    </div>
+    <div id="locBody"></div>
+    <div class="wv-updated" id="locUpdated"></div>
   </div>
 </div>
 
@@ -1996,6 +2056,7 @@
             <p class="empty" id="mtWorkersCount" style="display:none;"></p>
 
             <div class="section-divider"></div>
+            <button class="btn-export no-print" id="qrOpen" type="button" style="width:100%;margin:6px 0 14px;">&#128241; Location QR codes (A - E)</button>
             <h3 class="sub-title display">Supplier Logins</h3>
             <p class="empty" style="margin-top:0;">Supplier just opens this same website and taps <b>Supplier Login</b> — give them the username + password you create here.</p>
             <div id="mtSupplierAccountsList"></div>
@@ -3404,6 +3465,108 @@ document.getElementById("goNotes").addEventListener("click", ()=>{ showScreen("n
 document.querySelectorAll("[data-home]").forEach(b=>b.addEventListener("click", ()=>{ ntSaveNow(); }));
 window.addEventListener("beforeunload", ()=>{ if(ntDirty) ntSaveNow(); });
 
+// ===================== LOCATION QR: admin page + read-only location view =====================
+const LOC_PARAM = (new URLSearchParams(window.location.search).get("loc") || "").toUpperCase();
+function qrUrl(k){ return window.location.origin + window.location.pathname + "?loc=" + k; }
+function qrImg(k, size){ return "https://api.qrserver.com/v1/create-qr-code/?size=" + size + "x" + size + "&margin=8&data=" + encodeURIComponent(qrUrl(k)); }
+document.getElementById("qrOpen").addEventListener("click", ()=>{
+  document.getElementById("qrList").innerHTML = SECTION_KEYS.map(k=>`<div class="qr-card"><img src="${qrImg(k, 220)}" alt="QR ${k}" /><div class="qr-t"><b>Location ${k}</b><small>${escapeHtml(qrUrl(k))}</small></div></div>`).join("");
+  document.getElementById("qrSheet").style.display = "flex";
+});
+document.getElementById("qrX").addEventListener("click", ()=>{ document.getElementById("qrSheet").style.display = "none"; });
+document.getElementById("qrClose").addEventListener("click", ()=>{ document.getElementById("qrSheet").style.display = "none"; });
+document.getElementById("qrPrint").addEventListener("click", ()=>{
+  const f = document.createElement("iframe");
+  f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+  document.body.appendChild(f);
+  const d = f.contentWindow.document;
+  d.open();
+  d.write('<!doctype html><html><head><meta charset="utf-8"><title>Location QR codes</title><style>body{margin:16px;font-family:Arial,sans-serif;} .c{display:inline-block;width:46%;margin:1.5%;padding:12px;border:2px solid #1F5A33;border-radius:14px;text-align:center;page-break-inside:avoid;} .c img{width:100%;max-width:260px;} h1{margin:6px 0 0;font-size:34px;color:#10331F;} p{margin:2px 0 0;font-size:11px;color:#555;} .b{font-size:12px;letter-spacing:.12em;color:#5C7A55;font-weight:700;}</style></head><body>' +
+    SECTION_KEYS.map(k=>'<div class="c"><div class="b">SHAM COCO PRODUCTION</div><h1>Location ' + k + '</h1><img src="' + qrImg(k, 300) + '" /><p>Scan to see matta</p></div>').join("") + '</body></html>');
+  d.close();
+  const imgs = Array.from(d.images);
+  Promise.race([Promise.all(imgs.map(i=>new Promise(r=>{ if(i.complete) r(); else { i.onload = r; i.onerror = r; } }))), new Promise(r=>setTimeout(r, 4000))]).then(()=>{
+    try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){} setTimeout(()=>f.remove(), 4000);
+  });
+});
+
+let locKey = "", locDate = fmtDate(new Date()), locUnsub = null;
+function locShift(n){ const d = new Date(locDate + "T12:00:00"); d.setDate(d.getDate() + n); locSetDate(fmtDate(d)); }
+function locSetDate(ds){ locDate = ds; locListen(); }
+function locRender(doc){
+  const d = new Date(locDate + "T12:00:00"), today = fmtDate(new Date());
+  document.getElementById("locDateText").textContent = d.toLocaleDateString("en-IN", {day:"2-digit", month:"short", year:"numeric"});
+  document.getElementById("locDateSub").textContent = d.toLocaleDateString("en-IN", {weekday:"long"}) + (locDate===today ? " \u00b7 Today" : "");
+  const sec = (doc && doc.sections && doc.sections[locKey]) || {};
+  const entries = Array.isArray(sec.entries) ? sec.entries : [];
+  const added = entries.reduce((a,e)=>a + (Number(e.amount)||0), 0);
+  const cut = (Array.isArray(sec.cutEntries) && sec.cutEntries.length) ? sec.cutEntries.reduce((a,c)=>a + (Number(c.amount)||0), 0) : (Number(sec.cut)||0);
+  const opening = Number(sec.opening)||0;
+  const balance = opening + added - cut;      // always recomputed, so a new entry shows immediately
+  const rows = entries.map(e=>`<div class="loc-row"><div><b>${escapeHtml(String(e.name || "-"))}</b><small>${escapeHtml(e.time || "")}${e.source==="supplier" ? " &middot; Supplier" : ""}</small></div><span class="amt">${rupee(e.amount)}</span></div>`).join("");
+  document.getElementById("locBody").innerHTML = `
+    <div class="loc-hero"><div class="loc-letter">${locKey}</div><div class="loc-stats">
+      <div><small>MATTA ADDED</small><b>${rupee(added)}</b></div>
+      <div><small>CUT</small><b>${rupee(cut)}</b></div>
+      <div class="big"><small>BALANCE</small><b>${rupee(balance)}</b></div></div></div>
+    <div class="sup-tab">Matta added</div>
+    ${rows || '<p class="empty">No matta added on this day.</p>'}`;
+  document.getElementById("locUpdated").textContent = "Live \u00b7 " + new Date().toLocaleTimeString("en-IN", {hour:"2-digit", minute:"2-digit"});
+}
+function locListen(){
+  if(locUnsub){ try{ locUnsub(); }catch(e){} locUnsub = null; }
+  const ref = db.collection("machineTeam").doc(locDate);
+  const apply = (doc)=>locRender(doc.exists ? doc.data() : null);
+  try{ locUnsub = ref.onSnapshot(apply, ()=>{ ref.get().then(apply).catch(()=>{}); }); }catch(e){ ref.get().then(apply).catch(()=>{}); }
+}
+function enterLocView(k){
+  locKey = k;
+  document.getElementById("lockScreen").style.display = "none";
+  document.getElementById("appRoot").style.display = "none";
+  document.getElementById("locViewScreen").style.display = "block";
+  document.getElementById("locTitle").textContent = "Location " + k;
+  ensureAnon().then(()=>locSetDate(fmtDate(new Date()))).catch(()=>{ document.getElementById("locBody").innerHTML = '<p class="empty">Could not load. Check internet.</p>'; });
+}
+document.getElementById("locPrev").addEventListener("click", ()=>locShift(-1));
+document.getElementById("locNext").addEventListener("click", ()=>locShift(1));
+document.getElementById("locDateBtn").addEventListener("click", ()=>locSetDate(fmtDate(new Date())));
+
+// ===================== MACHINE TEAM: worker food (edit) =====================
+// replaces one worker's unpaid Machine Team food of one date (all zero = remove it)
+function mtReplaceWorkerFood(ds, name, m, l, e){
+  const ref = db.collection("foodCash").doc(ds), key = String(name).trim().toLowerCase();
+  return ref.get().then(doc=>{
+    const old = doc.exists && Array.isArray(doc.data().entries) ? doc.data().entries : [];
+    const keep = old.filter(x=>!(!x.paid && x.team==="Machine Team" && String(x.name||"").trim().toLowerCase()===key));
+    if(!doc.exists && !(m+l+e>0)) return;
+    const added = (m+l+e>0) ? [{id:Date.now().toString(36), name:String(name).trim(), morning:m, lunch:l, evening:e, paid:false, team:"Machine Team"}] : [];
+    return ref.set({date:ds, month:monthKey(ds), entries:keep.concat(added)});
+  });
+}
+async function mtFillFoodEdit(){
+  const holders = document.querySelectorAll("#mtWorkersList [data-fw]");
+  if(!holders.length) return;
+  let entries = [];
+  try{ const d = await db.collection("foodCash").doc(mtSelectedDate).get(); entries = (d.exists && Array.isArray(d.data().entries)) ? d.data().entries : []; }catch(err){}
+  holders.forEach(h=>{
+    const w = mtWorkers.find(x=>x.id===h.dataset.fw); if(!w) return;
+    const key = w.name.trim().toLowerCase(), cur = {m:0, l:0, e:0};
+    entries.filter(x=>!x.paid && x.team==="Machine Team" && String(x.name||"").trim().toLowerCase()===key).forEach(x=>{ cur.m += Number(x.morning)||0; cur.l += Number(x.lunch)||0; cur.e += Number(x.evening)||0; });
+    const paint = ()=>{
+      h.innerHTML = `<span class="wf-l">Food</span>${["M","L","E"].map(k=>`<button type="button" class="wf-chip${cur[dbMealKey[k]]>0 ? " on" : ""}" data-k="${k}">${k}</button>`).join("")}<b class="wf-t">${cur.m+cur.l+cur.e>0 ? "&#8377;" + rupee(cur.m+cur.l+cur.e) : "&ndash;"}</b><span class="wf-s"></span>`;
+      h.querySelectorAll(".wf-chip").forEach(b=>b.addEventListener("click", ()=>{
+        const k = dbMealKey[b.dataset.k]; cur[k] = cur[k]>0 ? 0 : dbPrice[b.dataset.k];
+        paint();
+        const st = h.querySelector(".wf-s"); st.textContent = "Saving...";
+        mtReplaceWorkerFood(mtSelectedDate, w.name, cur.m, cur.l, cur.e).then(()=>{
+          st.textContent = "Saved \u2713"; if(typeof loadMachineTeamSalary==="function") loadMachineTeamSalary();
+        }).catch(()=>{ st.textContent = "Failed"; });
+      }));
+    };
+    paint();
+  });
+}
+
 // ===================== MACHINE TEAM: add workers + food in one sheet =====================
 let mwRows = [];
 const mwEl = (id)=>document.getElementById(id);
@@ -4299,6 +4462,7 @@ document.getElementById("wvRefreshBtn").addEventListener("click", wvLoad);
 
 // ---- Boot: decide which screen to show first ----
 (function bootLogin(){
+  if(SECTION_KEYS.indexOf(LOC_PARAM) >= 0){ enterLocView(LOC_PARAM); return; }
   const savedSupplier = localStorage.getItem("supplierUser");
   if(IS_SUPPLIER_LINK){
     if(savedSupplier){ enterSupplierPortal(savedSupplier, localStorage.getItem("supplierName")); }
@@ -6448,7 +6612,8 @@ function mtRender(){
             <button class="save mt-salary-save" data-wid="${w.id}">&#10003; Save</button>
             <button class="ib iedit" data-editwid="${w.id}">&#9998;</button>
             <button class="ib idel" data-wid="${w.id}">&#128465;</button>
-          </div>` : "";
+          </div>
+          <div class="wk-food no-print" data-fw="${w.id}"><span class="wf-l">Food</span><span class="wf-load">...</span></div>` : "";
         const card = document.createElement("div");
         card.className = "wk-card";
         card.innerHTML = `
@@ -6484,8 +6649,11 @@ function mtRender(){
     wList.querySelectorAll(".idel").forEach(btn=>{
       btn.addEventListener("click", (ev)=>{
         ev.stopPropagation();
+        const gone = mtWorkers.find(w=>w.id===btn.dataset.wid);
+        if(gone && !confirm("Delete " + gone.name + " from this day? Food cash added for this day is removed too.")) return;
         mtWorkers = mtWorkers.filter(w=>w.id!==btn.dataset.wid);
         mtPersist();
+        if(gone) mtReplaceWorkerFood(mtSelectedDate, gone.name, 0, 0, 0).then(()=>{ if(typeof loadMachineTeamSalary==="function") loadMachineTeamSalary(); }).catch(()=>{});
         mtRender();
       });
     });
@@ -6512,6 +6680,7 @@ function mtRender(){
     });
   }
   mtRenderWorkerCount();
+  if(mtEditMode) mtFillFoodEdit();
 
   // Sections A-E: opening + multi-entry added + cut + balance
   const list = document.getElementById("mtSectionsList");
