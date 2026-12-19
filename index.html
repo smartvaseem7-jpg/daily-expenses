@@ -1319,6 +1319,7 @@
   .loc-stats { flex:1; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .loc-stats > div { background:rgba(255,255,255,.12); border-radius:12px; padding:8px 10px; }
   .loc-stats .big { grid-column:1 / -1; text-align:center; }
+  .loc-row.cut .amt { color:#B33A3A; }
   .loc-stats small { display:block; font-size:10px; font-weight:800; letter-spacing:.06em; color:#CFE5C4; }
   .loc-stats b { font-family:'IBM Plex Mono',monospace; font-size:20px; color:#fff; }
   .loc-stats .big b { font-size:30px; color:#C8FF5A; }
@@ -1335,6 +1336,18 @@
   .db-teamchip.rm { border-color:#E2BDBD; color:#B33A3A; }
   .db-tg.other { background:#FFF1D6; border-color:#E8A94C; color:#8A4B0B; }
   .db-tag.tm { background:#DDEBD2; color:#1F5A33; }
+
+  /* dryer: one card per team */
+  .db-day.tm1 .db-day-head { background:linear-gradient(135deg,#6B4A0B,#C8870B); }
+  .db-day.tm1 .db-th { background:#FBF1DC; }
+  .db-day.tm1 { border-color:#EBCB8B; }
+  .db-day.tm1 .db-total { background:#FBF1DC; border-top-color:#C8870B; }
+  .db-day.tm2 .db-day-head { background:linear-gradient(135deg,#0B3D5C,#1F7AA8); }
+  .db-day.tm2 .db-th { background:#E1F0F8; }
+  .db-day.tm2 { border-color:#9CC8E0; }
+  .db-day.tm2 .db-total { background:#E1F0F8; border-top-color:#1F7AA8; }
+  .db-day.tmx .db-day-head { background:linear-gradient(135deg,#3E4A3E,#6B7B66); }
+  .db-teamtag { background:rgba(255,255,255,.28) !important; margin-left:6px; }
 </style>
 </head>
 <body>
@@ -3504,30 +3517,52 @@ document.getElementById("qrPrint").addEventListener("click", ()=>{
 let locKey = "", locDate = fmtDate(new Date()), locUnsub = null;
 function locShift(n){ const d = new Date(locDate + "T12:00:00"); d.setDate(d.getDate() + n); locSetDate(fmtDate(d)); }
 function locSetDate(ds){ locDate = ds; locListen(); }
-function locRender(doc){
-  const d = new Date(locDate + "T12:00:00"), today = fmtDate(new Date());
+let locAllDocs = null;
+async function locPrevBalances(ds){
+  // carry-over exactly like the Machine page: each day opens with the previous day's closing balance
+  if(!locAllDocs){ const snap = await db.collection("machineTeam").get(); locAllDocs = []; snap.forEach(d=>locAllDocs.push(Object.assign({__id:d.id}, d.data() || {}))); locAllDocs.sort((a,b)=>String(a.date||a.__id).localeCompare(String(b.date||b.__id))); }
+  let bal = null;
+  locAllDocs.forEach(doc=>{
+    const dd = doc.date || doc.__id; if(dd>=ds) return;
+    const sec = (doc.sections && doc.sections[locKey]) || {};
+    const added = (Array.isArray(sec.entries) ? sec.entries : []).reduce((a,e)=>a + (Number(e.amount)||0), 0);
+    const cut = (Array.isArray(sec.cutEntries) && sec.cutEntries.length) ? sec.cutEntries.reduce((a,c)=>a + (Number(c.amount)||0), 0) : (Number(sec.cut)||0);
+    const open = (bal===null) ? (Number(sec.opening)||0) : bal;
+    bal = Math.max(0, open + added - cut);
+  });
+  return bal;
+}
+async function locRender(doc){
+  const d = new Date(locDate + "T12:00:00"), today = fmtDate(new Date()), myDate = locDate;
   document.getElementById("locDateText").textContent = d.toLocaleDateString("en-IN", {day:"2-digit", month:"short", year:"numeric"});
   document.getElementById("locDateSub").textContent = d.toLocaleDateString("en-IN", {weekday:"long"}) + (locDate===today ? " \u00b7 Today" : "");
   const sec = (doc && doc.sections && doc.sections[locKey]) || {};
   const entries = Array.isArray(sec.entries) ? sec.entries : [];
   const added = entries.reduce((a,e)=>a + (Number(e.amount)||0), 0);
-  const cut = (Array.isArray(sec.cutEntries) && sec.cutEntries.length) ? sec.cutEntries.reduce((a,c)=>a + (Number(c.amount)||0), 0) : (Number(sec.cut)||0);
-  const opening = Number(sec.opening)||0;
-  const balance = opening + added - cut;      // always recomputed, so a new entry shows immediately
-  const rows = entries.map(e=>`<div class="loc-row"><div><b>${escapeHtml(String(e.name || "-"))}</b><small>${escapeHtml(e.time || "")}${e.source==="supplier" ? " &middot; Supplier" : ""}</small></div><span class="amt">${rupee(e.amount)}</span></div>`).join("");
+  const cutList = Array.isArray(sec.cutEntries) ? sec.cutEntries : [];
+  const cut = cutList.length ? cutList.reduce((a,c)=>a + (Number(c.amount)||0), 0) : (Number(sec.cut)||0);
+  let prev = null;
+  try{ prev = await locPrevBalances(myDate); }catch(e){}
+  if(myDate!==locDate) return;                    // user already moved to another day
+  const opening = (prev!==null) ? prev : (Number(sec.opening)||0);
+  const balance = Math.max(0, opening + added - cut);
+  const rows = entries.map(e=>`<div class="loc-row"><div><b>${escapeHtml(String(e.name || "-"))}</b><small>${escapeHtml(e.time || "")}${e.source==="supplier" ? " &middot; Supplier" : ""}</small></div><span class="amt">+${rupee(e.amount)}</span></div>`).join("");
+  const cutRows = cutList.map(c=>`<div class="loc-row cut"><div><b>${escapeHtml(String(c.name || c.note || "Cut"))}</b><small>${escapeHtml(c.time || "")}</small></div><span class="amt">&minus;${rupee(c.amount)}</span></div>`).join("");
   document.getElementById("locBody").innerHTML = `
     <div class="loc-hero"><div class="loc-letter">${locKey}</div><div class="loc-stats">
-      <div><small>MATTA ADDED</small><b>${rupee(added)}</b></div>
-      <div><small>CUT</small><b>${rupee(cut)}</b></div>
-      <div class="big"><small>BALANCE</small><b>${rupee(balance)}</b></div></div></div>
+      <div><small>OPENING</small><b>${rupee(opening)}</b></div>
+      <div><small>ADDED</small><b>+${rupee(added)}</b></div>
+      <div><small>CUT</small><b>&minus;${rupee(cut)}</b></div>
+      <div><small>BALANCE</small><b>${rupee(balance)}</b></div></div></div>
     <div class="sup-tab">Matta added</div>
-    ${rows || '<p class="empty">No matta added on this day.</p>'}`;
+    ${rows || '<p class="empty">No matta added on this day.</p>'}
+    ${(cutRows || cut>0) ? '<div class="sup-tab" style="margin-top:14px;">Cut</div>' + (cutRows || '<div class="loc-row cut"><div><b>Cut</b></div><span class="amt">&minus;' + rupee(cut) + '</span></div>') : ""}`;
   document.getElementById("locUpdated").textContent = "Live \u00b7 " + new Date().toLocaleTimeString("en-IN", {hour:"2-digit", minute:"2-digit"});
 }
 function locListen(){
   if(locUnsub){ try{ locUnsub(); }catch(e){} locUnsub = null; }
   const ref = db.collection("machineTeam").doc(locDate);
-  const apply = (doc)=>locRender(doc.exists ? doc.data() : null);
+  const apply = (doc)=>{ locAllDocs = null; locRender(doc.exists ? doc.data() : null); };
   try{ locUnsub = ref.onSnapshot(apply, ()=>{ ref.get().then(apply).catch(()=>{}); }); }catch(e){ ref.get().then(apply).catch(()=>{}); }
 }
 function enterLocView(k){
@@ -3546,6 +3581,39 @@ document.getElementById("locDateBtn").addEventListener("click", ()=>locSetDate(f
 function dtDayTeams(d){
   if(d && Array.isArray(d.teams) && d.teams.length) return d.teams.map(t=>({kg:Number(t.kg)||0, workers:Array.isArray(t.workers) ? t.workers : []}));
   return [{kg:Number(d && d.kg)||0, workers:(d && Array.isArray(d.workers)) ? d.workers : []}];
+}
+
+// one-page, spreadsheet-style salary sheet (A4 landscape) printed from a hidden frame
+function salaryPrintDoc(title, sub, head, rows, total, numCols){
+  const f = document.createElement("iframe");
+  f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+  document.body.appendChild(f);
+  const d = f.contentWindow.document, n = rows.length, fs = n>34 ? 9 : n>24 ? 10.5 : n>16 ? 12 : 13.5;
+  const th = head.map((h,i)=>`<th class="${numCols[i] ? "r" : ""}">${escapeHtml(h)}</th>`).join("");
+  const tr = rows.map((r,ri)=>`<tr class="${ri%2 ? "z" : ""}">${r.map((c,i)=>`<td class="${numCols[i] ? "r" : ""}">${escapeHtml(String(c))}</td>`).join("")}</tr>`).join("");
+  const tt = `<tr class="t">${total.map((c,i)=>`<td class="${numCols[i] ? "r" : ""}">${escapeHtml(String(c))}</td>`).join("")}</tr>`;
+  d.open();
+  d.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>
+    @page { size:A4 landscape; margin:10mm; }
+    body { margin:0; font-family:Arial,Helvetica,sans-serif; color:#111; }
+    .h { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #1F5A33; padding-bottom:6px; margin-bottom:8px; }
+    .h b { font-size:11px; letter-spacing:.14em; color:#5C7A55; display:block; }
+    .h h1 { margin:2px 0 0; font-size:22px; color:#10331F; }
+    .h .s { font-size:13px; font-weight:bold; color:#333; text-align:right; }
+    table { width:100%; border-collapse:collapse; font-size:${fs}px; }
+    th, td { border:1px solid #6b7a6b; padding:${n>24 ? 3 : 6}px 8px; }
+    th { background:#DCE9D2; text-align:left; font-size:${Math.max(fs-1,8)}px; text-transform:uppercase; }
+    td.r, th.r { text-align:right; font-variant-numeric:tabular-nums; }
+    tr.z td { background:#F4F8EF; }
+    tr.t td { font-weight:bold; background:#CFE0C3; border-top:2px solid #1F5A33; font-size:${fs+1}px; }
+    .f { margin-top:10px; font-size:10px; color:#555; display:flex; justify-content:space-between; }
+  </style></head><body>
+    <div class="h"><div><b>SHAM COCO PRODUCTION</b><h1>${escapeHtml(title)}</h1></div><div class="s">${escapeHtml(sub)}<br><span style="font-weight:normal;font-size:11px;">Printed ${new Date().toLocaleDateString("en-IN")}</span></div></div>
+    <table><thead><tr>${th}</tr></thead><tbody>${tr}${tt}</tbody></table>
+    <div class="f"><span>Prepared by: ____________</span><span>Checked by: ____________</span><span>Received by: ____________</span></div>
+  </body></html>`);
+  d.close();
+  setTimeout(()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){} setTimeout(()=>f.remove(), 4000); }, 350);
 }
 
 // ===================== MACHINE TEAM: worker food (edit) =====================
@@ -6297,8 +6365,19 @@ function loadMachineTeamSalary(){
 }
 
 document.getElementById("mtSalaryPrintBtn").addEventListener("click", ()=>{
-  document.body.classList.add("print-mt-salary");
-  window.print();
+  const R = (n)=>rupee(n), names = mtOrderedNames(mtSalaryAggCache.map, mtSalaryAggCache.dayDocs);
+  if(!names.length){ alert("No salary to print."); return; }
+  let tD = 0, tS = 0, tF = 0, tL = 0, tB = 0, from = "", to = "";
+  const rows = names.map((nm,i)=>{
+    const info = mtSalaryAggCache.map[nm], ded = mtDeductFor(nm), food = mtFoodOf(nm), bal = info.totalSalary - ded + food;
+    tD += info.workingDays; tS += info.totalSalary; tF += food; tL += ded; tB += bal;
+    const f = info.days[0].date, l = info.days[info.days.length-1].date;
+    if(!from || f<from) from = f; if(!to || l>to) to = l;
+    return [i+1, nm.toUpperCase(), info.workingDays, R(info.totalSalary), R(food), ded>0 ? R(ded) : "-", R(bal)];
+  });
+  salaryPrintDoc("Machine Team Salary", from ? fmtCompact(from) + " to " + fmtCompact(to) : "",
+    ["#", "Name", "Days", "Salary", "Food Cash", "Loan Deducted", "Balance"], rows,
+    ["", "TOTAL", tD, R(tS), R(tF), tL>0 ? R(tL) : "-", R(tB)], [0,0,1,1,1,1,1]);
 });
 
 document.getElementById("mtPaySalaryBtn").addEventListener("click", ()=>{
@@ -7922,8 +8001,7 @@ function dtRenderPeriodCard(){
     foods.map(f=>f.name).sort((a,b)=>a.localeCompare(b)).forEach(nm=>{
       if(!names.some(x=>x.trim().toLowerCase()===nm.trim().toLowerCase())) names.push(nm);
     });
-    let tKg = 0, tFood = 0, tSal = 0, tAll = 0;
-    const rows = names.map(nm=>{
+    const objs = names.map(nm=>{
       const key = nm.trim().toLowerCase();
       let m = 0, l = 0, e = 0;
       foods.filter(f=>f.name.trim().toLowerCase()===key).forEach(f=>{ m += f.morning; l += f.lunch; e += f.evening; });
@@ -7935,30 +8013,42 @@ function dtRenderPeriodCard(){
       const fxAmt = fx ? (Number(fx.amount)||0) : 0;
       const sal = (kgShare===null && fxAmt<=0) ? null : (kgShare!==null ? kgShare*RATE_PER_KG : 0) + fxAmt;
       const total = (sal||0) + food;
-      tKg += kgShare||0; tFood += food; tSal += sal||0; tAll += total;
       const chip = (c,v)=>`<span class="db-chip${v>0?" on":""}">${c}</span>`;
-      return `<div class="db-grid db-tr">
-        <span class="db-nm">${escapeHtml(nm)}${(teamsArr.length>1 && tmIdx>=0) ? '<small class="db-tag tm">T' + (tmIdx+1) + '</small>' : ""}${fxAmt>0 ? '<small class="db-tag">' + (kgShare!==null ? "+&#8377;" + rupee(fxAmt) : "Salary") + '</small>' : ""}</span>
+      const html = `<div class="db-grid db-tr">
+        <span class="db-nm">${escapeHtml(nm)}${fxAmt>0 ? '<small class="db-tag">' + (kgShare!==null ? "+&#8377;" + rupee(fxAmt) : "Salary") + '</small>' : ""}</span>
         <span class="db-num">${kgShare===null ? "&ndash;" : dtKg(kgShare)}</span>
         <span class="db-food"><span class="db-chips">${chip("M",m)}${chip("L",l)}${chip("E",e)}</span><span class="db-num db-famt">${food>0 ? rupee(food) : "&ndash;"}</span></span>
         <span class="db-num">${sal===null ? "&ndash;" : rupee(sal)}</span>
         <span class="db-num db-strong">${rupee(total)}</span>
       </div>`;
-    }).join("");
+      return {tmIdx, kgShare, sal, food, total, html};
+    });
+    const multi = teamsArr.length>1;
+    // one card per team on that date (Team 2 gets its own colour); people with only salary / food go to "Other"
+    const groups = multi
+      ? teamsArr.map((t,i)=>({cls:"tm" + (i%3), tag:"Team " + (i+1), kg:t.kg, list:objs.filter(o=>o.tmIdx===i)}))
+          .concat(objs.some(o=>o.tmIdx<0) ? [{cls:"tmx", tag:"Salary / Food", kg:0, list:objs.filter(o=>o.tmIdx<0)}] : [])
+      : [{cls:"", tag:"", kg:kg, list:objs}];
     const fixedTotal = fixedList.reduce((a,f)=>a + (Number(f.amount)||0), 0);
-    const kgHead = kg>0 ? dtKg(kg) : (fixedTotal>0 ? "&#8377;" + rupee(fixedTotal) : (ds===last ? "?" : "&ndash;"));
-    const headLabel = (kg<=0 && fixedTotal>0) ? "SALARY" : "TOTAL KG";
-    const totalRow = (kg>0 || fixedTotal>0) ? `<div class="db-grid db-tr db-total"><span class="db-nm">TOTAL</span><span class="db-num">${dtKg(tKg)}</span><span class="db-num db-famt">${rupee(tFood)}</span><span class="db-num">${rupee(tSal)}</span><span class="db-num db-strong">${rupee(tAll)}</span></div>` : "";
-    return `<div class="db-day">
+    return groups.map(g=>{
+      let tKg = 0, tFood = 0, tSal = 0, tAll = 0;
+      g.list.forEach(o=>{ tKg += o.kgShare||0; tFood += o.food; tSal += o.sal||0; tAll += o.total; });
+      let headLabel, headVal;
+      if(multi){ if(g.kg>0){ headLabel = "TOTAL KG"; headVal = dtKg(g.kg); } else { headLabel = "SALARY"; headVal = "&#8377;" + rupee(tSal); } }
+      else { headLabel = (kg<=0 && fixedTotal>0) ? "SALARY" : "TOTAL KG"; headVal = kg>0 ? dtKg(kg) : (fixedTotal>0 ? "&#8377;" + rupee(fixedTotal) : (ds===last ? "?" : "&ndash;")); }
+      const showTotal = multi ? g.list.length>0 : (kg>0 || fixedTotal>0);
+      const totalRow = showTotal ? `<div class="db-grid db-tr db-total"><span class="db-nm">TOTAL</span><span class="db-num">${dtKg(tKg)}</span><span class="db-num db-famt">${rupee(tFood)}</span><span class="db-num">${rupee(tSal)}</span><span class="db-num db-strong">${rupee(tAll)}</span></div>` : "";
+      return `<div class="db-day ${g.cls}">
       <div class="db-day-head">
-        <div><span class="db-date">${fmtCompact(ds)}</span><span class="db-wd">${dtWd(ds)}</span></div>
-        <div class="db-kg"><small>${headLabel}</small><b>${kgHead}</b></div>
+        <div><span class="db-date">${fmtCompact(ds)}</span><span class="db-wd">${dtWd(ds)}</span>${g.tag ? '<span class="db-wd db-teamtag">' + g.tag + '</span>' : ""}</div>
+        <div class="db-kg"><small>${headLabel}</small><b>${headVal}</b></div>
         <button class="db-edit no-print" data-dbedit="${ds}" title="Edit">&#9998;</button>
       </div>
       <div class="db-grid db-th"><span>NAME</span><span class="db-num">KG</span><span class="db-num db-fcenter">FOOD</span><span class="db-num">SALARY</span><span class="db-num">TOTAL</span></div>
-      ${rows || '<div class="db-tr db-none">Worker illa</div>'}
+      ${g.list.map(o=>o.html).join("") || '<div class="db-tr db-none">Worker illa</div>'}
       ${totalRow}
     </div>`;
+    }).join("");
   }).join("");
   listEl.querySelectorAll("[data-dbedit]").forEach(b=>b.addEventListener("click", ()=>dbOpen(b.dataset.dbedit)));
 
@@ -9298,8 +9388,18 @@ document.getElementById("dwStoreBtn").addEventListener("click", ()=>{
 document.getElementById("dwPrintBtn").addEventListener("click", ()=>window.print());
 
 document.getElementById("dtpPrintBtn").addEventListener("click", ()=>{
-  document.body.classList.add("print-dt-day");
-  window.print();
+  const R = (n)=>rupee(n), workers = dtWorkerDetails();
+  if(!workers.length){ alert("No salary to print."); return; }
+  let tD = 0, tK = 0, tKs = 0, tN = 0, tF = 0, tL = 0, tB = 0, from = "", to = "";
+  const rows = workers.map((w,i)=>{
+    const c = dtCalc(w), days = new Set(w.salaryRows.concat(w.fixedRows).map(r=>r.date)).size;
+    tD += days; tK += w.kg; tKs += c.kg; tN += c.noKg; tF += c.food; tL += c.ded; tB += c.calc;
+    w.salaryRows.concat(w.fixedRows).forEach(r=>{ if(!from || r.date<from) from = r.date; if(!to || r.date>to) to = r.date; });
+    return [i+1, w.name.toUpperCase(), days, dtKg(w.kg), R(c.kg), c.noKg>0 ? R(c.noKg) : "-", R(c.food), c.ded>0 ? R(c.ded) : "-", R(c.calc)];
+  });
+  salaryPrintDoc("Dryer Team Salary", (from ? fmtCompact(from) + " to " + fmtCompact(to) + "  \u00b7  " : "") + "\u20b9" + RATE_PER_KG + " / KG",
+    ["#", "Name", "Days", "KG", "KG Salary", "Normal Salary", "Food Cash", "Loan Deducted", "Balance"], rows,
+    ["", "TOTAL", tD, dtKg(tK), R(tKs), tN>0 ? R(tN) : "-", R(tF), tL>0 ? R(tL) : "-", R(tB)], [0,0,1,1,1,1,1,1,1]);
 });
 document.getElementById("dtpRecordsPrintBtn").addEventListener("click", ()=>{
   document.body.classList.add("print-dt-salary");
