@@ -3519,18 +3519,22 @@ function locShift(n){ const d = new Date(locDate + "T12:00:00"); d.setDate(d.get
 function locSetDate(ds){ locDate = ds; locListen(); }
 let locAllDocs = null;
 async function locPrevBalances(ds){
-  // carry-over exactly like the Machine page: each day opens with the previous day's closing balance
-  if(!locAllDocs){ const snap = await db.collection("machineTeam").get(); locAllDocs = []; snap.forEach(d=>locAllDocs.push(Object.assign({__id:d.id}, d.data() || {}))); locAllDocs.sort((a,b)=>String(a.date||a.__id).localeCompare(String(b.date||b.__id))); }
-  let bal = null;
-  locAllDocs.forEach(doc=>{
-    const dd = doc.date || doc.__id; if(dd>=ds) return;
-    const sec = (doc.sections && doc.sections[locKey]) || {};
-    const added = (Array.isArray(sec.entries) ? sec.entries : []).reduce((a,e)=>a + (Number(e.amount)||0), 0);
-    const cut = (Array.isArray(sec.cutEntries) && sec.cutEntries.length) ? sec.cutEntries.reduce((a,c)=>a + (Number(c.amount)||0), 0) : (Number(sec.cut)||0);
-    const open = (bal===null) ? (Number(sec.opening)||0) : bal;
-    bal = Math.max(0, open + added - cut);
+  // Same rule as the Machine page: opening = replay of every saved day from 02-10-2026 up to the day before
+  // (opening + added - cut, never below 0). A stored "opening" number is never trusted.
+  const baseline = "2026-10-02";
+  if(!(ds > baseline)) return 0;
+  if(!locAllDocs){ const snap = await db.collection("machineTeam").get(); locAllDocs = []; snap.forEach(d=>locAllDocs.push(Object.assign({__id:d.id}, d.data() || {}))); }
+  const days = locAllDocs.map(doc=>({date:doc.date || doc.__id, sections:doc.sections || {}}))
+    .filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date) && x.date>=baseline && x.date<ds)
+    .sort((x,y)=>x.date.localeCompare(y.date));
+  let running = 0;
+  days.forEach(day=>{
+    const sec = day.sections[locKey] || {};
+    const added = (Array.isArray(sec.entries) ? sec.entries : []).reduce((a,e)=>a + (Number(e && e.amount)||0), 0);
+    const cut = (Array.isArray(sec.cutEntries) && sec.cutEntries.length) ? sec.cutEntries.reduce((a,c)=>a + (Number(c && c.amount)||0), 0) : (Number(sec.cut)||0);
+    running = Math.max(0, running + added - cut);
   });
-  return bal;
+  return running;
 }
 async function locRender(doc){
   const d = new Date(locDate + "T12:00:00"), today = fmtDate(new Date()), myDate = locDate;
@@ -3541,11 +3545,10 @@ async function locRender(doc){
   const added = entries.reduce((a,e)=>a + (Number(e.amount)||0), 0);
   const cutList = Array.isArray(sec.cutEntries) ? sec.cutEntries : [];
   const cut = cutList.length ? cutList.reduce((a,c)=>a + (Number(c.amount)||0), 0) : (Number(sec.cut)||0);
-  let prev = null;
-  try{ prev = await locPrevBalances(myDate); }catch(e){}
+  let opening = 0;
+  try{ opening = await locPrevBalances(myDate); }catch(e){}
   if(myDate!==locDate) return;                    // user already moved to another day
-  const opening = (prev!==null) ? prev : (Number(sec.opening)||0);
-  const balance = Math.max(0, opening + added - cut);
+  const balance = opening + added - cut;          // same as the Machine page
   const rows = entries.map(e=>`<div class="loc-row"><div><b>${escapeHtml(String(e.name || "-"))}</b><small>${escapeHtml(e.time || "")}${e.source==="supplier" ? " &middot; Supplier" : ""}</small></div><span class="amt">+${rupee(e.amount)}</span></div>`).join("");
   const cutRows = cutList.map(c=>`<div class="loc-row cut"><div><b>${escapeHtml(String(c.name || c.note || "Cut"))}</b><small>${escapeHtml(c.time || "")}</small></div><span class="amt">&minus;${rupee(c.amount)}</span></div>`).join("");
   document.getElementById("locBody").innerHTML = `
