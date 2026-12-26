@@ -1348,6 +1348,21 @@
   .db-day.tm2 .db-total { background:#E1F0F8; border-top-color:#1F7AA8; }
   .db-day.tmx .db-day-head { background:linear-gradient(135deg,#3E4A3E,#6B7B66); }
   .db-teamtag { background:rgba(255,255,255,.28) !important; margin-left:6px; }
+
+  /* salary history */
+  .sh-card { display:flex; align-items:center; gap:12px; width:100%; margin:0 0 9px; padding:12px 14px; background:#fff; border:1.5px solid #CFDDBE; border-radius:16px; cursor:pointer; text-align:left; box-shadow:0 2px 6px rgba(0,0,0,.05); font-family:inherit; }
+  .sh-card .ic { width:38px; height:38px; border-radius:11px; background:#E4EFDB; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .sh-card .mid { flex:1; min-width:0; }
+  .sh-card .mid b { display:block; font-family:'Fraunces',serif; font-size:17px; color:#17301F; }
+  .sh-card .mid small { color:#6B8664; font-size:12px; font-weight:600; }
+  .sh-card .amt { font-family:'IBM Plex Mono',monospace; font-weight:800; font-size:17px; color:#1F5A33; }
+  .sh-card .go { font-size:24px; color:#6B8664; font-weight:700; }
+  @media screen and (min-width:768px){
+    #shSwipeTrack { display:grid !important; width:100% !important; transform:none !important; transition:none !important; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0; align-items:start; }
+    #shSwipeTrack > .mt-swipe-page { width:auto !important; min-width:0; padding:0 16px !important; }
+    #shSwipeTrack > .mt-swipe-page + .mt-swipe-page { border-left:1.5px dashed #CFDDBE; }
+    #salarySection .swipe-hint, #shToMt { display:none !important; }
+  }
 </style>
 </head>
 <body>
@@ -1710,8 +1725,8 @@
         </button>
         <button class="home-card" id="goSalary">
           <span class="home-card-icon">&#128181;</span>
-          <span class="home-card-title">Salary</span>
-          <span class="home-card-desc">Salary records &amp; payments</span>
+          <span class="home-card-title">Salary History</span>
+          <span class="home-card-desc">Paid salary documents</span>
         </button>
         <button class="home-card" id="goMonthReport">
           <span class="home-card-icon">&#128197;</span>
@@ -1762,7 +1777,7 @@
             <button class="hd-nav-item" data-nav-target="dryerweight"><span class="ico">&#9878;&#65039;</span>Dryer Weight</button>
             <button class="hd-nav-item" data-nav-target="store"><span class="ico">&#127974;&#65039;</span>Store</button>
             <button class="hd-nav-item" data-nav-target="loan"><span class="ico">&#128176;</span>Loan</button>
-            <button class="hd-nav-item" data-nav-target="salary"><span class="ico">&#128181;</span>Salary</button>
+            <button class="hd-nav-item" data-nav-target="salary"><span class="ico">&#128181;</span>Salary History</button>
             <button class="hd-nav-item" data-nav-target="monthreport"><span class="ico">&#128197;</span>Month Report</button>
             <button class="hd-nav-item" data-nav-target="workers"><span class="ico">&#128119;</span>Worker Logins</button>
             <button class="hd-nav-item" data-nav-target="notes"><span class="ico">&#128221;</span>Notes</button>
@@ -1862,8 +1877,8 @@
               </div>
               <div class="hd-quick-card" data-nav-target="salary">
                 <div class="hd-quick-icon">&#128181;</div>
-                <div class="hd-quick-title">Salary</div>
-                <div class="hd-quick-desc">Salary records &amp; payments</div>
+                <div class="hd-quick-title">Salary History</div>
+                <div class="hd-quick-desc">Paid salary documents</div>
                 <button class="hd-quick-arrow">&#8594;</button>
               </div>
               <div class="hd-quick-card" data-nav-target="monthreport">
@@ -2475,45 +2490,38 @@
       <div class="section-header">
         <button class="back-btn no-print" data-home>&#8592; Home</button>
         <img src="logo.png" alt="SHAM Coco Production logo" style="width:64px;height:64px;object-fit:contain;" />
-        <h2 class="section-title">SALARY</h2>
+        <h2 class="section-title">SALARY HISTORY</h2>
       </div>
-
-      <nav class="tabs no-print">
-        <button id="salTabCurrent" class="active">Current</button>
-        <button id="salTabHistory">History</button>
-      </nav>
-
-      <div id="salCurrentView">
-        <p class="empty" id="salEmptyNote" style="display:none;">Loading salary records...</p>
-
-        <h3 class="sub-title display">Food Cash</h3>
-        <button class="btn-clear no-print" id="salFoodToggleEdit" style="width:100%;margin-bottom:10px;">&#9998; Edit</button>
-        <div id="salFoodList"></div>
-        <div class="form-row no-print" id="salFoodFormRow" style="display:none;">
-          <input type="text" placeholder="Worker name" id="salFoodNameInput" list="workerNamesList" style="flex:1.4;min-width:100px;" />
-          <input type="number" inputmode="decimal" placeholder="Morning" id="salFoodMorningInput" style="flex:1;min-width:80px;" />
-          <input type="number" inputmode="decimal" placeholder="Lunch" id="salFoodLunchInput" style="flex:1;min-width:80px;" />
-          <input type="number" inputmode="decimal" placeholder="Evening" id="salFoodEveningInput" style="flex:1;min-width:80px;" />
-          <button class="fadd" id="salFoodAddBtn">+ Add</button>
-        </div>
-        <div class="totals">
-          <div class="line"><span class="label">Food cash total &raquo;&raquo;</span><span class="val mono" id="salFoodTotal" style="color:#B5651D;"></span></div>
-        </div>
-
-        <div class="save-note no-print" id="salSaveNote"></div>
-
-        <div class="actions no-print">
-          <button class="btn-export" id="salPayBtn" style="flex:1;">&#128181; Pay Salary (mark as paid)</button>
-          <button class="btn-clear" id="salClearBtn">&#8635; Clear</button>
+      <div class="mt-swipe-viewport" id="shSwipeViewport">
+        <div class="mt-swipe-track" id="shSwipeTrack">
+          <div class="mt-swipe-page" id="shPageMt">
+            <div class="mr-head"><span class="mr-month">&#9881;&#65039; Machine Team</span></div>
+            <div id="shListMt"></div>
+            <p class="empty swipe-hint no-print">Swipe left: Dryer Team</p>
+          </div>
+          <div class="mt-swipe-page" id="shPageDt">
+            <div class="st-p2-top no-print"><button class="back-btn" id="shToMt" type="button">&#8592; Machine Team</button></div>
+            <div class="mr-head"><span class="mr-month">&#127788;&#65039; Dryer Team</span></div>
+            <div id="shListDt"></div>
+          </div>
         </div>
       </div>
-
-      <div id="salHistoryView" style="display:none;">
-        <div id="salHistoryList"></div>
+      <div class="db-sheet-bg no-print" id="shDocSheet">
+        <div class="db-sheet" style="height:auto;max-height:94dvh;">
+          <div class="db-sh-head">
+            <span class="db-sh-ic">&#128181;</span>
+            <div style="flex:1;min-width:0;"><div class="db-sh-title display" id="shDocTitle">Salary</div><div class="db-sh-sub" id="shDocSub"></div></div>
+            <button class="db-sh-x" id="shDocX" type="button">&#10005;</button>
+          </div>
+          <div class="db-sh-body" style="padding:12px;"><div class="st-doc" id="shDocBody"></div></div>
+          <div class="db-sh-foot">
+            <button type="button" class="db-cancel" id="shDocClose">Close</button>
+            <button type="button" class="db-save" id="shDocPrint">&#128424; Print / PDF</button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- ===== MONTH REPORT ===== -->
     <div id="monthReportSection" style="display:none;">
       <div class="section-header">
         <button class="back-btn no-print" data-home>&#8592; Home</button>
@@ -3618,6 +3626,121 @@ function salaryPrintDoc(title, sub, head, rows, total, numCols){
   d.close();
   setTimeout(()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){} setTimeout(()=>f.remove(), 4000); }, 350);
 }
+
+// ===================== SALARY HISTORY: every Pay press = one document (Machine | Dryer) =====================
+let shDocs = {mt:[], dt:[]}, shOpen = null;
+function shLoad(){
+  document.getElementById("shListMt").innerHTML = '<p class="empty">Loading...</p>';
+  document.getElementById("shListDt").innerHTML = '<p class="empty">Loading...</p>';
+  db.collection("salaryHistory").get().then(snap=>{
+    const groups = {};
+    snap.forEach(d=>{
+      const r = d.data() || {}, t = String(r.team || "");
+      const kind = t.indexOf("Machine Team")===0 ? "mt" : (t.indexOf("Dryer Team")===0 ? "dt" : "");
+      if(!kind || !r.paidDate) return;
+      const key = kind + "|" + (r.payId || r.paidDate);
+      const g = groups[key] || (groups[key] = {kind, paidDate:r.paidDate, period:r.period || "", periodId:r.periodId || "", workers:{}});
+      const nm = String(r.name || "").trim(), w = g.workers[nm] || (g.workers[nm] = {name:nm, days:0, salary:0, food:0, ded:0, net:null, actual:null});
+      if(/Food Cash$/.test(t)){ w.food += Number(r.totalSalary)||0; }
+      else {
+        w.days += Number(r.workingDays)||0; w.salary += Number(r.totalSalary)||0; w.ded += Number(r.loanDeducted)||0;
+        if(r.actualPaid!==null && r.actualPaid!==undefined && r.actualPaid!=="") w.actual = Number(r.actualPaid);
+      }
+      if(r.period) g.period = r.period; if(r.periodId) g.periodId = r.periodId;
+    });
+    const all = Object.values(groups).map(g=>{
+      const list = Object.values(g.workers).sort((a,b)=>a.name.localeCompare(b.name));
+      list.forEach(w=>{ w.net = w.salary - w.ded + w.food; });
+      g.list = list; g.total = list.reduce((a,w)=>a + w.net, 0);
+      return g;
+    }).sort((a,b)=>b.paidDate.localeCompare(a.paidDate));
+    shDocs = {mt:all.filter(g=>g.kind==="mt"), dt:all.filter(g=>g.kind==="dt")};
+    shRender();
+  }).catch(()=>{
+    document.getElementById("shListMt").innerHTML = '<p class="empty">Could not load. Check internet.</p>';
+    document.getElementById("shListDt").innerHTML = '<p class="empty">Could not load. Check internet.</p>';
+  });
+}
+function loadSalaryCurrent(){ shLoad(); }          // old name still used by a few callers
+function loadSalaryHistory(){ shLoad(); }
+function shRender(){
+  const draw = (id, arr, kind)=>{
+    const el = document.getElementById(id);
+    el.innerHTML = arr.length ? arr.map((g,i)=>`<button type="button" class="sh-card" data-k="${kind}" data-i="${i}"><span class="ic">&#128196;</span><span class="mid"><b>${escapeHtml(new Date(g.paidDate + "T12:00:00").toLocaleDateString("en-IN", {day:"2-digit", month:"short", year:"numeric"}))}</b><small>${g.list.length} worker${g.list.length===1 ? "" : "s"} &middot; Paid</small></span><span class="amt">&#8377;${rupee(g.total)}</span><span class="go">&rsaquo;</span></button>`).join("") : '<p class="empty">No paid salary yet. Press Pay Salary on the team page.</p>';
+    el.querySelectorAll(".sh-card").forEach(b=>b.addEventListener("click", ()=>shOpenDoc(shDocs[b.dataset.k][+b.dataset.i])));
+  };
+  draw("shListMt", shDocs.mt, "mt"); draw("shListDt", shDocs.dt, "dt");
+}
+function shDocHtml(g, days){
+  const R = (n)=>"\u20b9" + rupee(n), isDt = g.kind==="dt";
+  const tS = g.list.reduce((a,w)=>a + w.salary, 0), tF = g.list.reduce((a,w)=>a + w.food, 0), tL = g.list.reduce((a,w)=>a + w.ded, 0), tD = g.list.reduce((a,w)=>a + w.days, 0);
+  const body = g.list.map((w,i)=>`<tr><td>${i+1}. ${escapeHtml(w.name)}</td><td class="r">${w.days}</td><td class="r">${rupee(w.salary)}</td><td class="r">${w.food>0 ? rupee(w.food) : "-"}</td><td class="r">${w.ded>0 ? "&minus;" + rupee(w.ded) : "-"}</td><td class="r"><b>${rupee(w.net)}</b></td></tr>`).join("");
+  const dayRows = (days || []).map(x=>`<tr><td>${fmtCompact(x.date)} ${dtWd(x.date)}</td><td>${x.text}</td></tr>`).join("");
+  return `<div class="doc-head"><div class="doc-brand">SHAM COCO PRODUCTION</div><div class="doc-title">Salary Statement</div><div class="doc-sub">${isDt ? "Dryer Team" : "Machine Team"} &middot; Paid ${fmtCompact(g.paidDate)}${g.period ? " &middot; " + escapeHtml(g.period) : ""}</div></div>
+    <table class="doc-t doc-sum"><tbody>
+      <tr><td>Salary</td><td class="r">${R(tS)}</td></tr>
+      <tr><td>Food cash</td><td class="r">+ ${R(tF)}</td></tr>
+      <tr><td>Loan deducted</td><td class="r">&minus; ${R(tL)}</td></tr>
+      <tr class="fin"><td>Total paid</td><td class="r">${R(g.total)}</td></tr>
+    </tbody></table>
+    <div class="doc-h">Workers</div>
+    <table class="doc-t"><thead><tr><th>Name</th><th class="r">Days</th><th class="r">Salary</th><th class="r">Food</th><th class="r">Loan</th><th class="r">Net</th></tr></thead><tbody>${body}<tr class="tot"><td>TOTAL</td><td class="r">${tD}</td><td class="r">${rupee(tS)}</td><td class="r">${tF>0 ? rupee(tF) : "-"}</td><td class="r">${tL>0 ? "&minus;" + rupee(tL) : "-"}</td><td class="r">${rupee(g.total)}</td></tr></tbody></table>
+    ${dayRows ? `<div class="doc-h">Work days</div><table class="doc-t"><tbody>${dayRows}</tbody></table>` : ""}
+    <div class="doc-foot">Salary paid on ${fmtCompact(g.paidDate)}</div>`;
+}
+async function shOpenDoc(g){
+  shOpen = g;
+  document.getElementById("shDocTitle").textContent = (g.kind==="dt" ? "Dryer Team" : "Machine Team");
+  document.getElementById("shDocSub").textContent = "Paid " + fmtCompact(g.paidDate);
+  let days = [];
+  if(g.kind==="dt"){
+    try{
+      let pd = null;
+      if(g.periodId){ const d = await db.collection("dryerPeriods").doc(g.periodId).get(); if(d.exists) pd = d.data(); }
+      if(pd && pd.days) days = Object.keys(pd.days).sort().map(ds=>{
+        const dd = pd.days[ds] || {}, teams = dtDayTeams(dd), parts = [];
+        teams.forEach((t,i)=>{ if(t.kg>0) parts.push((teams.length>1 ? "Team " + (i+1) + ": " : "") + dtKg(t.kg) + " KG &middot; " + t.workers.map(escapeHtml).join(", ")); });
+        (Array.isArray(dd.fixed) ? dd.fixed : []).forEach(f=>parts.push(escapeHtml(f.name) + " salary &#8377;" + rupee(f.amount)));
+        return {date:ds, text:parts.join("<br>") || "-"};
+      });
+    }catch(e){}
+  }
+  document.getElementById("shDocBody").innerHTML = shDocHtml(g, days);
+  document.getElementById("shDocSheet").style.display = "flex";
+}
+const shClose = ()=>{ document.getElementById("shDocSheet").style.display = "none"; };
+document.getElementById("shDocX").addEventListener("click", shClose);
+document.getElementById("shDocClose").addEventListener("click", shClose);
+document.getElementById("shDocSheet").addEventListener("click", (e)=>{ if(e.target===document.getElementById("shDocSheet")) shClose(); });
+document.getElementById("shDocPrint").addEventListener("click", ()=>{
+  const g = shOpen; if(!g) return;
+  const R = (n)=>rupee(n);
+  const rows = g.list.map((w,i)=>[i+1, w.name.toUpperCase(), w.days, R(w.salary), w.food>0 ? R(w.food) : "-", w.ded>0 ? R(w.ded) : "-", R(w.net)]);
+  salaryPrintDoc((g.kind==="dt" ? "Dryer Team" : "Machine Team") + " Salary", "Paid " + fmtCompact(g.paidDate) + (g.period ? "  \u00b7  " + g.period : ""),
+    ["#", "Name", "Days", "Salary", "Food Cash", "Loan Deducted", "Net Paid"], rows,
+    ["", "TOTAL", g.list.reduce((a,w)=>a + w.days, 0), R(g.list.reduce((a,w)=>a + w.salary, 0)), R(g.list.reduce((a,w)=>a + w.food, 0)), R(g.list.reduce((a,w)=>a + w.ded, 0)), R(g.total)], [0,0,1,1,1,1,1]);
+});
+(function(){
+  const viewport = document.getElementById("shSwipeViewport"), track = document.getElementById("shSwipeTrack");
+  let page = 0, startX = null, startY = null, dX = 0, drag = false, axis = null;
+  function setPage(p){ page = p; track.style.transform = `translateX(${p===0 ? "0%" : "-50%"})`; }
+  window.shGoPage = (p)=>{ setPage(p); window.scrollTo(0,0); };
+  viewport.addEventListener("touchstart", (e)=>{ if(e.touches.length!==1) return; startX = e.touches[0].clientX; startY = e.touches[0].clientY; dX = 0; drag = true; axis = null; track.classList.add("dragging"); }, {passive:true});
+  viewport.addEventListener("touchmove", (e)=>{
+    if(!drag || startX===null) return;
+    const dx = e.touches[0].clientX - startX, dy = e.touches[0].clientY - startY;
+    if(axis===null) axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    if(axis!=="x") return;
+    if((page===0 && dx<0) || (page===1 && dx>0)){ dX = dx; track.style.transform = `translateX(${(page===0 ? 0 : -50) + (dx / viewport.offsetWidth) * 50}%)`; e.preventDefault(); }
+  }, {passive:false});
+  viewport.addEventListener("touchend", ()=>{
+    if(!drag) return; drag = false; track.classList.remove("dragging");
+    const th = viewport.offsetWidth * 0.18;
+    if(axis==="x"){ if(page===0 && dX < -th) setPage(1); else if(page===1 && dX > th) setPage(0); else setPage(page); }
+    startX = startY = null; dX = 0; axis = null;
+  });
+  document.getElementById("shToMt").addEventListener("click", ()=>setPage(0));
+})();
 
 // ===================== MACHINE TEAM: worker food (edit) =====================
 // replaces one worker's unpaid Machine Team food of one date (all zero = remove it)
@@ -4739,12 +4862,7 @@ document.getElementById("goLoan").addEventListener("click", ()=>{
   });
 });
 
-document.getElementById("goSalary").addEventListener("click", ()=>{
-  waitForPendingSaves().then(()=>{
-    showScreen("salarySection");
-    loadSalaryCurrent();
-  });
-});
+document.getElementById("goSalary").addEventListener("click", ()=>{ waitForPendingSaves().then(()=>{ showScreen("salarySection"); if(window.shGoPage) window.shGoPage(0); shLoad(); }); });
 document.getElementById("goMonthReport").addEventListener("click", ()=>{
   waitForPendingSaves().then(()=>{
     showScreen("monthReportSection");
@@ -4789,20 +4907,6 @@ document.getElementById("hdSidebarBackdrop").addEventListener("click", ()=>{
 });
 document.getElementById("hdLockBtn").addEventListener("click", ()=>{
   document.getElementById("lockAgainBtn").click();
-});
-
-document.getElementById("salTabCurrent").addEventListener("click", ()=>{
-  document.getElementById("salCurrentView").style.display="block";
-  document.getElementById("salHistoryView").style.display="none";
-  document.getElementById("salTabCurrent").classList.add("active");
-  document.getElementById("salTabHistory").classList.remove("active");
-});
-document.getElementById("salTabHistory").addEventListener("click", ()=>{
-  document.getElementById("salCurrentView").style.display="none";
-  document.getElementById("salHistoryView").style.display="block";
-  document.getElementById("salTabCurrent").classList.remove("active");
-  document.getElementById("salTabHistory").classList.add("active");
-  loadSalaryHistory();
 });
 
 // ---------- EXPENSES STATE ----------
@@ -6403,7 +6507,7 @@ document.getElementById("mtPaySalaryBtn").addEventListener("click", ()=>{
     if(!confirm(msg)) return;
   }
   note.textContent = "Saving...";
-  const paidDate = fmtDate(new Date());
+  const paidDate = fmtDate(new Date()), payId = Date.now().toString(36);
   const historyWrites = [];
   const loanWrites = [];
   salaryNames.forEach(name=>{
@@ -6414,11 +6518,11 @@ document.getElementById("mtPaySalaryBtn").addEventListener("click", ()=>{
       // the worker's loan balance down.
       loanWrites.push(loanRecordEntry({name, type:"repaid", amount:ded, date:paidDate, note:"Salary-la irundhu kalichadhu", source:"salary", clamp:true}));
     }
-    historyWrites.push(db.collection("salaryHistory").add({team:"Machine Team", name, workingDays:info.workingDays, totalSalary:info.totalSalary, loanDeducted:ded, netPaid:info.totalSalary-ded, paidDate}));
+    historyWrites.push(db.collection("salaryHistory").add({team:"Machine Team", name, workingDays:info.workingDays, totalSalary:info.totalSalary, loanDeducted:ded, netPaid:info.totalSalary-ded, paidDate, payId}));
   });
   foodNames.forEach(name=>{
     const info = mtFoodAggCache.map[name];
-    historyWrites.push(db.collection("salaryHistory").add({team:"Machine Team Food Cash", name, workingDays:0, totalSalary:info.total, paidDate}));
+    historyWrites.push(db.collection("salaryHistory").add({team:"Machine Team Food Cash", name, workingDays:0, totalSalary:info.total, paidDate, payId}));
   });
   Promise.all([
     paySalaryTeam("machineTeam", mtSalaryAggCache, "salary"),
@@ -8549,7 +8653,7 @@ function dtPayPeriod(period, note, onDone, opts){
   const foodCashSnapshot = periodFood.map(e=>({date:e.date, name:e.name, morning:e.morning, lunch:e.lunch, evening:e.evening, total:e.total}));
 
   if(note) note.textContent = "Saving...";
-  const historyWrites = [];
+  const historyWrites = [], payId = Date.now().toString(36);
   Object.keys(salaryByName).forEach(nm=>{
     const ded = Math.max(0, Math.min(Number(deductions[nameKey(nm)])||0, dtLoanOf(nm), Math.floor(salaryByName[nm])));
     if(ded > 0){
@@ -8559,10 +8663,10 @@ function dtPayPeriod(period, note, onDone, opts){
     const calcTotal = Math.round(salaryByName[nm]) + Math.round(foodOfWorker) - ded;
     const ex = extraFor(nm);
     const actualPaid = (ex && ex.actual!==null && ex.actual!==undefined && ex.actual!=="") ? Number(ex.actual) : null;
-    historyWrites.push(db.collection("salaryHistory").add({team:"Dryer Team", name:nm, workingDays:daysByName[nm]||0, totalSalary:salaryByName[nm], loanDeducted:ded, calcTotal, actualPaid, paidDate, period:periodLabel}));
+    historyWrites.push(db.collection("salaryHistory").add({team:"Dryer Team", name:nm, workingDays:daysByName[nm]||0, totalSalary:salaryByName[nm], loanDeducted:ded, calcTotal, actualPaid, paidDate, period:periodLabel, payId, periodId:period.id}));
   });
   Object.keys(foodByName).forEach(nm=>{
-    historyWrites.push(db.collection("salaryHistory").add({team:"Dryer Team Food Cash", name:nm, workingDays:0, totalSalary:foodByName[nm], paidDate, period:periodLabel}));
+    historyWrites.push(db.collection("salaryHistory").add({team:"Dryer Team Food Cash", name:nm, workingDays:0, totalSalary:foodByName[nm], paidDate, period:periodLabel, payId, periodId:period.id}));
   });
   const periodWrite = db.collection("dryerPeriods").doc(period.id).update({status:"paid", paidDate, foodCashSnapshot});
   const foodDates = new Set(periodFood.map(e=>e.date));
@@ -9489,8 +9593,6 @@ document.getElementById("dwNextDay").addEventListener("click", ()=>{
 });
 
 // ---------- SALARY PAGE ----------
-let salFoodAgg = {map:{}, dayDocs:{}}; // non-Machine-Team, non-Dryer-Team unpaid food cash, shown on general Salary page
-let salFoodEditMode = false;
 let salExpanded = new Set();
 
 function computeSalaryAccumulation(snapshot, salaryField){
@@ -9731,26 +9833,6 @@ function deleteFoodCashEntry(docId, entryId, noteId, refreshFn){
   });
 }
 
-function loadSalaryCurrent(){
-  const note = document.getElementById("salEmptyNote");
-  note.style.display = "block";
-  note.textContent = "Loading salary records...";
-  document.getElementById("salFoodList").innerHTML = "";
-
-  Promise.allSettled([
-    db.collection("foodCash").get()
-  ]).then((results)=>{
-    note.style.display = "none";
-    const fcResult = results[0].status==="fulfilled" ? results[0].value : {forEach:()=>{}};
-
-    salFoodAgg = computeFoodCashAccumulation(fcResult, "generalOnly");
-
-    renderFoodCashTable("salFoodList","salFoodTotal", salFoodAgg.map, "salSaveNote", loadSalaryCurrent);
-  }).catch(()=>{
-    note.textContent = "Couldn't load. Check internet and try again.";
-  });
-}
-
 // ----- Month Report: this month is LIVE; finished months are documents on the right page -----
 let mrUnsubs = [], mrLive = {mt:[], exp:[], dp:[], ins:[], loads:[]}, mrHist = null, mrDocMonth = "";
 const mrCur = ()=>monthKey(fmtDate(new Date()));
@@ -9919,125 +10001,8 @@ function payFoodCash(agg){
   return Promise.all(writes);
 }
 
-document.getElementById("salFoodToggleEdit").addEventListener("click", ()=>{
-  salFoodEditMode = !salFoodEditMode;
-  document.getElementById("salFoodToggleEdit").innerHTML = salFoodEditMode ? "&#10003; Done" : "&#9998; Edit";
-  document.getElementById("salFoodFormRow").style.display = salFoodEditMode ? "flex" : "none";
-});
-
-document.getElementById("salFoodAddBtn").addEventListener("click", ()=>{
-  const nameInput = document.getElementById("salFoodNameInput");
-  const morningInput = document.getElementById("salFoodMorningInput");
-  const lunchInput = document.getElementById("salFoodLunchInput");
-  const eveningInput = document.getElementById("salFoodEveningInput");
-  const name = nameInput.value.trim();
-  const morning = Number(morningInput.value)||0;
-  const lunch = Number(lunchInput.value)||0;
-  const evening = Number(eveningInput.value)||0;
-  if(!name || (morning<=0 && lunch<=0 && evening<=0)) return;
-  const note = document.getElementById("salSaveNote");
-  note.textContent = "Saving...";
-  const today = fmtDate(new Date());
-  addFoodCashEntry(today, name, morning, lunch, evening).then(()=>{
-    note.textContent = "Saved";
-    setTimeout(()=>{ note.textContent=""; }, 1200);
-    nameInput.value=""; morningInput.value=""; lunchInput.value=""; eveningInput.value="";
-    loadSalaryCurrent();
-  }).catch(()=>{
-    note.textContent = "Couldn't save. Check internet.";
-  });
-});
-
-document.getElementById("salPayBtn").addEventListener("click", ()=>{
-  const note = document.getElementById("salSaveNote");
-  const foodNames = Object.keys(salFoodAgg.map);
-  if(foodNames.length===0){
-    note.textContent = "Nothing to pay right now.";
-    setTimeout(()=>{ note.textContent=""; }, 1500);
-    return;
-  }
-  note.textContent = "Saving...";
-  const paidDate = fmtDate(new Date());
-  const historyWrites = [];
-  foodNames.forEach(name=>{
-    const info = salFoodAgg.map[name];
-    historyWrites.push(db.collection("salaryHistory").add({team:"Food Cash", name, workingDays:0, totalSalary:info.total, paidDate}));
-  });
-  Promise.all([
-    payFoodCash(salFoodAgg),
-    ...historyWrites
-  ]).then(()=>{
-    note.textContent = "Salary paid — saved to history!";
-    setTimeout(()=>{ note.textContent=""; }, 2000);
-    loadSalaryCurrent();
-  }).catch(()=>{
-    note.textContent = "Couldn't save. Check internet.";
-  });
-});
-
-document.getElementById("salClearBtn").addEventListener("click", ()=>{
-  const note = document.getElementById("salSaveNote");
-  const foodNames = Object.keys(salFoodAgg.map);
-  if(foodNames.length===0){
-    note.textContent = "Nothing to clear.";
-    setTimeout(()=>{ note.textContent=""; }, 1500);
-    return;
-  }
-  note.textContent = "Clearing...";
-  Promise.all([
-    payFoodCash(salFoodAgg)
-  ]).then(()=>{
-    note.textContent = "Cleared.";
-    setTimeout(()=>{ note.textContent=""; }, 1500);
-    loadSalaryCurrent();
-  }).catch(()=>{
-    note.textContent = "Couldn't clear. Check internet.";
-  });
-});
 
 
-function loadSalaryHistory(){
-  const container = document.getElementById("salHistoryList");
-  container.innerHTML = '<p class="empty">Loading...</p>';
-  db.collection("salaryHistory").orderBy("paidDate","desc").get().then((snap)=>{
-    container.innerHTML = "";
-    if(snap.empty){
-      container.innerHTML = '<p class="empty">No salary history yet.</p>';
-      return;
-    }
-    const groups = {};
-    snap.forEach(doc=>{
-      const d = doc.data();
-      const key = d.paidDate + "|" + d.team + "|" + (d.period||"");
-      if(!groups[key]) groups[key] = {paidDate:d.paidDate, team:d.team, period:d.period||"", rows:[], total:0};
-      groups[key].rows.push({name:d.name||"", workingDays:Number(d.workingDays)||0, totalSalary:Number(d.totalSalary)||0, loanDeducted:Number(d.loanDeducted)||0, actualPaid:(d.actualPaid===null||d.actualPaid===undefined)?null:Number(d.actualPaid), calcTotal:(d.calcTotal===null||d.calcTotal===undefined)?null:Number(d.calcTotal)});
-      groups[key].total += Number(d.totalSalary)||0;
-    });
-    Object.values(groups).forEach(g=>{
-      const card = document.createElement("div");
-      card.className = "mt-card";
-      let rowsHtml = "";
-      g.rows.forEach(r=>{
-        const loanNote = r.loanDeducted>0 ? `<div class="icat" style="color:#B33A3A;">Loan &minus;${rupee(r.loanDeducted)} &rarr; Paid ${rupee(r.totalSalary-r.loanDeducted)}</div>` : "";
-        const actNote = (r.actualPaid!==null && r.calcTotal!==null) ? `<div class="icat">Actual paid ${rupee(r.actualPaid)} &middot; Diff ${r.actualPaid-r.calcTotal>0?"+":(r.actualPaid-r.calcTotal<0?"\u2212":"")}${rupee(Math.abs(r.actualPaid-r.calcTotal))}</div>` : "";
-        const subLabel = (g.period ? "" : `<div class="icat">${r.workingDays} days</div>`) + loanNote + actNote;
-        rowsHtml += `<div class="ledger-row display" style="padding:6px 2px;"><div class="iname" style="font-size:14px;">${escapeHtml(r.name.toUpperCase())}${subLabel}</div><div class="iprice mono" style="font-size:14px;">${rupee(r.totalSalary)}</div></div>`;
-      });
-      const headerLabel = g.period ? `${g.team} &middot; ${g.period}` : `${fmtNice(g.paidDate)} &middot; ${g.team}`;
-      const paidSubline = g.period ? `<div style="font-size:10.5px;color:#9A8B6E;margin:-6px 0 8px 2px;">Paid on ${fmtNice(g.paidDate)}</div>` : "";
-      card.innerHTML = `
-        <div class="mt-card-head">
-          <span class="sec-name display">${headerLabel}</span>
-          <span class="sec-balance">${rupee(g.total)}</span>
-        </div>
-        ${paidSubline}
-        ${rowsHtml}`;
-      container.appendChild(card);
-    });
-  }).catch(()=>{
-    container.innerHTML = '<p class="empty">Couldn\'t load history. Check internet.</p>';
-  });
-}
 
 // ---------- DASHBOARD ----------
 function loadDashboard(){
