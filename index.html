@@ -1363,6 +1363,17 @@
     #shSwipeTrack > .mt-swipe-page + .mt-swipe-page { border-left:1.5px dashed #CFDDBE; }
     #salarySection .swipe-hint, #shToMt { display:none !important; }
   }
+
+  .loc-total-title { font-size:12px; font-weight:800; letter-spacing:.1em; color:#5C7A55; margin:6px 2px 0; }
+  .loc-letter.multi { font-size:26px; letter-spacing:.05em; text-align:center; width:92px; }
+  .loc-sec { background:#fff; border:1.5px solid #CFDDBE; border-radius:18px; margin:12px 0; overflow:hidden; }
+  .loc-sec .loc-row { border:none; border-radius:0; border-top:1px solid #E4EDDC; margin:0; }
+  .loc-sec-head { display:flex; align-items:center; gap:6px; background:linear-gradient(135deg,#10331F,#2E7D45); color:#fff; padding:10px 12px; }
+  .loc-sec-head .lt { width:38px; height:38px; border-radius:11px; background:rgba(255,255,255,.16); border:2px solid #E7C95A; display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-weight:900; font-size:22px; color:#FFE7A0; flex-shrink:0; }
+  .loc-sec-head .ls { flex:1; text-align:right; min-width:0; }
+  .loc-sec-head small { display:block; font-size:9px; font-weight:800; letter-spacing:.05em; color:#CFE5C4; }
+  .loc-sec-head b { font-family:'IBM Plex Mono',monospace; font-size:13px; }
+  .loc-sec-head .big b { font-size:17px; color:#C8FF5A; }
 </style>
 </head>
 <body>
@@ -3499,10 +3510,16 @@ window.addEventListener("beforeunload", ()=>{ if(ntDirty) ntSaveNow(); });
 
 // ===================== LOCATION QR: admin page + read-only location view =====================
 const LOC_PARAM = (new URLSearchParams(window.location.search).get("loc") || "").toUpperCase();
+const LOC_GROUPS = [{id:"ABC", name:"Area A \u00b7 B \u00b7 C"}, {id:"DE", name:"Area D \u00b7 E"}];
+function locKeysOf(p){
+  p = String(p || "").toUpperCase(); if(!p) return [];
+  const ks = p.split("");
+  return ks.every(k=>SECTION_KEYS.indexOf(k)>=0) ? Array.from(new Set(ks)) : [];
+}
 function qrUrl(k){ return window.location.origin + window.location.pathname + "?loc=" + k; }
 function qrImg(k, size){ return "https://api.qrserver.com/v1/create-qr-code/?size=" + size + "x" + size + "&margin=8&data=" + encodeURIComponent(qrUrl(k)); }
 document.getElementById("qrOpen").addEventListener("click", ()=>{
-  document.getElementById("qrList").innerHTML = SECTION_KEYS.map(k=>`<div class="qr-card"><img src="${qrImg(k, 220)}" alt="QR ${k}" /><div class="qr-t"><b>Location ${k}</b><small>${escapeHtml(qrUrl(k))}</small></div></div>`).join("");
+  document.getElementById("qrList").innerHTML = LOC_GROUPS.map(g=>`<div class="qr-card"><img src="${qrImg(g.id, 220)}" alt="QR ${g.id}" /><div class="qr-t"><b>${g.name}</b><small>Shows ${g.id.split("").join(", ")} matta + total</small><small>${escapeHtml(qrUrl(g.id))}</small></div></div>`).join("");
   document.getElementById("qrSheet").style.display = "flex";
 });
 document.getElementById("qrX").addEventListener("click", ()=>{ document.getElementById("qrSheet").style.display = "none"; });
@@ -3513,8 +3530,8 @@ document.getElementById("qrPrint").addEventListener("click", ()=>{
   document.body.appendChild(f);
   const d = f.contentWindow.document;
   d.open();
-  d.write('<!doctype html><html><head><meta charset="utf-8"><title>Location QR codes</title><style>body{margin:16px;font-family:Arial,sans-serif;} .c{display:inline-block;width:46%;margin:1.5%;padding:12px;border:2px solid #1F5A33;border-radius:14px;text-align:center;page-break-inside:avoid;} .c img{width:100%;max-width:260px;} h1{margin:6px 0 0;font-size:34px;color:#10331F;} p{margin:2px 0 0;font-size:11px;color:#555;} .b{font-size:12px;letter-spacing:.12em;color:#5C7A55;font-weight:700;}</style></head><body>' +
-    SECTION_KEYS.map(k=>'<div class="c"><div class="b">SHAM COCO PRODUCTION</div><h1>Location ' + k + '</h1><img src="' + qrImg(k, 300) + '" /><p>Scan to see matta</p></div>').join("") + '</body></html>');
+  d.write('<!doctype html><html><head><meta charset="utf-8"><title>Area QR codes</title><style>body{margin:16px;font-family:Arial,sans-serif;text-align:center;} .c{display:inline-block;width:44%;margin:2%;padding:16px;border:2px solid #1F5A33;border-radius:16px;page-break-inside:avoid;} .c img{width:100%;max-width:300px;} h1{margin:6px 0 0;font-size:34px;color:#10331F;} p{margin:4px 0 0;font-size:13px;color:#555;} .b{font-size:12px;letter-spacing:.12em;color:#5C7A55;font-weight:700;}</style></head><body>' +
+    LOC_GROUPS.map(g=>'<div class="c"><div class="b">SHAM COCO PRODUCTION</div><h1>' + g.name + '</h1><img src="' + qrImg(g.id, 320) + '" /><p>Scan to see matta (' + g.id.split("").join(" + ") + ')</p></div>').join("") + '</body></html>');
   d.close();
   const imgs = Array.from(d.images);
   Promise.race([Promise.all(imgs.map(i=>new Promise(r=>{ if(i.complete) r(); else { i.onload = r; i.onerror = r; } }))), new Promise(r=>setTimeout(r, 4000))]).then(()=>{
@@ -3522,52 +3539,55 @@ document.getElementById("qrPrint").addEventListener("click", ()=>{
   });
 });
 
-let locKey = "", locDate = fmtDate(new Date()), locUnsub = null;
+let locKeys = [], locDate = fmtDate(new Date()), locUnsub = null, locAllDocs = null;
 function locShift(n){ const d = new Date(locDate + "T12:00:00"); d.setDate(d.getDate() + n); locSetDate(fmtDate(d)); }
 function locSetDate(ds){ locDate = ds; locListen(); }
-let locAllDocs = null;
-async function locPrevBalances(ds){
-  // Same rule as the Machine page: opening = replay of every saved day from 02-10-2026 up to the day before
-  // (opening + added - cut, never below 0). A stored "opening" number is never trusted.
+async function locPrevBalance(ds, key){
+  // same rule as the Machine page: replay every saved day from 02-10-2026 up to the day before (never below 0)
   const baseline = "2026-10-02";
   if(!(ds > baseline)) return 0;
   if(!locAllDocs){ const snap = await db.collection("machineTeam").get(); locAllDocs = []; snap.forEach(d=>locAllDocs.push(Object.assign({__id:d.id}, d.data() || {}))); }
   const days = locAllDocs.map(doc=>({date:doc.date || doc.__id, sections:doc.sections || {}}))
-    .filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date) && x.date>=baseline && x.date<ds)
-    .sort((x,y)=>x.date.localeCompare(y.date));
+    .filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date) && x.date>=baseline && x.date<ds).sort((x,y)=>x.date.localeCompare(y.date));
   let running = 0;
   days.forEach(day=>{
-    const sec = day.sections[locKey] || {};
+    const sec = day.sections[key] || {};
     const added = (Array.isArray(sec.entries) ? sec.entries : []).reduce((a,e)=>a + (Number(e && e.amount)||0), 0);
     const cut = (Array.isArray(sec.cutEntries) && sec.cutEntries.length) ? sec.cutEntries.reduce((a,c)=>a + (Number(c && c.amount)||0), 0) : (Number(sec.cut)||0);
     running = Math.max(0, running + added - cut);
   });
   return running;
 }
+function locCalc(doc, key, opening){
+  const sec = (doc && doc.sections && doc.sections[key]) || {};
+  const entries = Array.isArray(sec.entries) ? sec.entries : [], cutList = Array.isArray(sec.cutEntries) ? sec.cutEntries : [];
+  const added = entries.reduce((a,e)=>a + (Number(e.amount)||0), 0);
+  const cut = cutList.length ? cutList.reduce((a,c)=>a + (Number(c.amount)||0), 0) : (Number(sec.cut)||0);
+  return {key, entries, cutList, added, cut, opening, balance:opening + added - cut};
+}
 async function locRender(doc){
-  const d = new Date(locDate + "T12:00:00"), today = fmtDate(new Date()), myDate = locDate;
+  const d = new Date(locDate + "T12:00:00"), today = fmtDate(new Date()), myDate = locDate, keys = locKeys.slice();
   document.getElementById("locDateText").textContent = d.toLocaleDateString("en-IN", {day:"2-digit", month:"short", year:"numeric"});
   document.getElementById("locDateSub").textContent = d.toLocaleDateString("en-IN", {weekday:"long"}) + (locDate===today ? " \u00b7 Today" : "");
-  const sec = (doc && doc.sections && doc.sections[locKey]) || {};
-  const entries = Array.isArray(sec.entries) ? sec.entries : [];
-  const added = entries.reduce((a,e)=>a + (Number(e.amount)||0), 0);
-  const cutList = Array.isArray(sec.cutEntries) ? sec.cutEntries : [];
-  const cut = cutList.length ? cutList.reduce((a,c)=>a + (Number(c.amount)||0), 0) : (Number(sec.cut)||0);
-  let opening = 0;
-  try{ opening = await locPrevBalances(myDate); }catch(e){}
-  if(myDate!==locDate) return;                    // user already moved to another day
-  const balance = opening + added - cut;          // same as the Machine page
-  const rows = entries.map(e=>`<div class="loc-row"><div><b>${escapeHtml(String(e.name || "-"))}</b><small>${escapeHtml(e.time || "")}${e.source==="supplier" ? " &middot; Supplier" : ""}</small></div><span class="amt">+${rupee(e.amount)}</span></div>`).join("");
-  const cutRows = cutList.map(c=>`<div class="loc-row cut"><div><b>${escapeHtml(String(c.name || c.note || "Cut"))}</b><small>${escapeHtml(c.time || "")}</small></div><span class="amt">&minus;${rupee(c.amount)}</span></div>`).join("");
-  document.getElementById("locBody").innerHTML = `
-    <div class="loc-hero"><div class="loc-letter">${locKey}</div><div class="loc-stats">
-      <div><small>OPENING</small><b>${rupee(opening)}</b></div>
-      <div><small>ADDED</small><b>+${rupee(added)}</b></div>
-      <div><small>CUT</small><b>&minus;${rupee(cut)}</b></div>
-      <div><small>BALANCE</small><b>${rupee(balance)}</b></div></div></div>
-    <div class="sup-tab">Matta added</div>
-    ${rows || '<p class="empty">No matta added on this day.</p>'}
-    ${(cutRows || cut>0) ? '<div class="sup-tab" style="margin-top:14px;">Cut</div>' + (cutRows || '<div class="loc-row cut"><div><b>Cut</b></div><span class="amt">&minus;' + rupee(cut) + '</span></div>') : ""}`;
+  let openings = keys.map(()=>0);
+  try{ openings = await Promise.all(keys.map(k=>locPrevBalance(myDate, k))); }catch(e){}
+  if(myDate!==locDate) return;                         // user already moved to another day
+  const parts = keys.map((k,i)=>locCalc(doc, k, openings[i]));
+  const tot = parts.reduce((a,p)=>({opening:a.opening + p.opening, added:a.added + p.added, cut:a.cut + p.cut, balance:a.balance + p.balance}), {opening:0, added:0, cut:0, balance:0});
+  const multi = keys.length>1, label = keys.join(" + ");
+  const stat = (p)=>`<div><small>OPENING</small><b>${rupee(p.opening)}</b></div><div><small>ADDED</small><b>+${rupee(p.added)}</b></div><div><small>CUT</small><b>&minus;${rupee(p.cut)}</b></div><div><small>BALANCE</small><b>${rupee(p.balance)}</b></div>`;
+  let html = `<div class="loc-hero"><div class="loc-letter${multi ? " multi" : ""}">${multi ? label : keys[0]}</div><div class="loc-stats">${stat(tot)}</div></div>`;
+  if(multi) html = `<div class="loc-total-title">TOTAL &middot; ${label}</div>` + html;
+  parts.forEach(p=>{
+    const rows = p.entries.map(e=>`<div class="loc-row"><div><b>${escapeHtml(String(e.name || "-"))}</b><small>${escapeHtml(e.time || "")}${e.source==="supplier" ? " &middot; Supplier" : ""}</small></div><span class="amt">+${rupee(e.amount)}</span></div>`).join("");
+    const cutRows = p.cutList.map(c=>`<div class="loc-row cut"><div><b>${escapeHtml(String(c.name || c.note || "Cut"))}</b><small>${escapeHtml(c.time || "")}</small></div><span class="amt">&minus;${rupee(c.amount)}</span></div>`).join("");
+    if(multi){
+      html += `<div class="loc-sec"><div class="loc-sec-head"><span class="lt">${p.key}</span><span class="ls"><small>OPEN</small><b>${rupee(p.opening)}</b></span><span class="ls"><small>ADDED</small><b>+${rupee(p.added)}</b></span><span class="ls"><small>CUT</small><b>&minus;${rupee(p.cut)}</b></span><span class="ls big"><small>BALANCE</small><b>${rupee(p.balance)}</b></span></div>${rows}${cutRows || (p.cut>0 ? '<div class="loc-row cut"><div><b>Cut</b></div><span class="amt">&minus;' + rupee(p.cut) + '</span></div>' : "")}${(!rows && !cutRows && !(p.cut>0)) ? '<p class="empty" style="margin:6px 0;">No entries.</p>' : ""}</div>`;
+    } else {
+      html += `<div class="sup-tab">Matta added</div>${rows || '<p class="empty">No matta added on this day.</p>'}${(cutRows || p.cut>0) ? '<div class="sup-tab" style="margin-top:14px;">Cut</div>' + (cutRows || '<div class="loc-row cut"><div><b>Cut</b></div><span class="amt">&minus;' + rupee(p.cut) + '</span></div>') : ""}`;
+    }
+  });
+  document.getElementById("locBody").innerHTML = html;
   document.getElementById("locUpdated").textContent = "Live \u00b7 " + new Date().toLocaleTimeString("en-IN", {hour:"2-digit", minute:"2-digit"});
 }
 function locListen(){
@@ -3576,12 +3596,12 @@ function locListen(){
   const apply = (doc)=>{ locAllDocs = null; locRender(doc.exists ? doc.data() : null); };
   try{ locUnsub = ref.onSnapshot(apply, ()=>{ ref.get().then(apply).catch(()=>{}); }); }catch(e){ ref.get().then(apply).catch(()=>{}); }
 }
-function enterLocView(k){
-  locKey = k;
+function enterLocView(keys){
+  locKeys = keys;
   document.getElementById("lockScreen").style.display = "none";
   document.getElementById("appRoot").style.display = "none";
   document.getElementById("locViewScreen").style.display = "block";
-  document.getElementById("locTitle").textContent = "Location " + k;
+  document.getElementById("locTitle").textContent = keys.length>1 ? "Area " + keys.join(" \u00b7 ") : "Location " + keys[0];
   ensureAnon().then(()=>locSetDate(fmtDate(new Date()))).catch(()=>{ document.getElementById("locBody").innerHTML = '<p class="empty">Could not load. Check internet.</p>'; });
 }
 document.getElementById("locPrev").addEventListener("click", ()=>locShift(-1));
@@ -4673,7 +4693,7 @@ document.getElementById("wvRefreshBtn").addEventListener("click", wvLoad);
 
 // ---- Boot: decide which screen to show first ----
 (function bootLogin(){
-  if(SECTION_KEYS.indexOf(LOC_PARAM) >= 0){ enterLocView(LOC_PARAM); return; }
+  if(locKeysOf(LOC_PARAM).length){ enterLocView(locKeysOf(LOC_PARAM)); return; }
   const savedSupplier = localStorage.getItem("supplierUser");
   if(IS_SUPPLIER_LINK){
     if(savedSupplier){ enterSupplierPortal(savedSupplier, localStorage.getItem("supplierName")); }
